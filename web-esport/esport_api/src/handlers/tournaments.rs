@@ -21,10 +21,66 @@ fn valid_max_teams(max_teams: i32) -> bool {
     max_teams > 0
 }
 
+const MAX_POSTER_LENGTH: usize = 1_500_000;
+
+fn decode_base64(value: &str) -> Option<Vec<u8>> {
+    if value.is_empty() || !value.len().is_multiple_of(4) || value.bytes().any(|byte| byte.is_ascii_whitespace()) {
+        return None;
+    }
+    let mut decoded = Vec::with_capacity(value.len() / 4 * 3);
+    for (index, chunk) in value.as_bytes().as_chunks::<4>().0.iter().enumerate() {
+        let mut bits = 0u32;
+        let mut padding = 0;
+        for &byte in chunk {
+            bits <<= 6;
+            match byte {
+                b'A'..=b'Z' => bits |= u32::from(byte - b'A'),
+                b'a'..=b'z' => bits |= u32::from(byte - b'a' + 26),
+                b'0'..=b'9' => bits |= u32::from(byte - b'0' + 52),
+                b'+' => bits |= 62,
+                b'/' => bits |= 63,
+                b'=' => padding += 1,
+                _ => return None,
+            }
+        }
+        if padding > 2
+            || (padding > 0 && chunk[4 - padding..].iter().any(|&byte| byte != b'='))
+            || (padding > 0 && index != value.len() / 4 - 1)
+            || (padding == 1 && bits & 0xff != 0)
+            || (padding == 2 && bits & 0xffff != 0)
+        {
+            return None;
+        }
+        decoded.extend([(bits >> 16) as u8, (bits >> 8) as u8, bits as u8]);
+        decoded.truncate(decoded.len() - padding);
+    }
+    Some(decoded)
+}
+
+fn valid_poster(poster: Option<&str>) -> bool {
+    let Some(value) = poster else { return true };
+    if value.len() > MAX_POSTER_LENGTH { return false; }
+    let Some((header, encoded)) = value.split_once(",") else { return false };
+    let mime = match header {
+        "data:image/jpeg;base64" => "jpeg",
+        "data:image/png;base64" => "png",
+        "data:image/webp;base64" => "webp",
+        _ => return false,
+    };
+    let Some(bytes) = decode_base64(encoded) else { return false };
+    match mime {
+        "jpeg" => bytes.starts_with(&[0xff, 0xd8, 0xff]),
+        "png" => bytes.starts_with(b"\x89PNG\r\n\x1a\n"),
+        "webp" => bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP",
+        _ => false,
+    }
+}
+
 #[derive(Deserialize)]
 pub struct CreateTournamentDto {
     pub name: String,
     pub max_teams: i32,
+    pub poster_image: Option<String>,
 }
 
 #[derive(Serialize, sqlx::FromRow)]
@@ -34,6 +90,7 @@ pub struct TournamentResponse {
     pub status: Option<String>,
     pub total_slots: i32,
     pub available_slots: i32,
+    pub poster_image: Option<String>,
 }
 
 pub async fn create_tournament(
@@ -56,12 +113,23 @@ pub async fn create_tournament(
             "Nama turnamen wajib diisi (maksimal 100 karakter) dan max_teams harus lebih dari 0",
         );
     }
+    let poster_image = payload
+        .poster_image
+        .as_deref()
+        .filter(|value| !value.trim().is_empty());
+    if !valid_poster(poster_image) {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "Poster harus berupa gambar dan berukuran maksimal sekitar 1,5 MB",
+        );
+    }
     let tournament = match sqlx::query_as::<_, TournamentResponse>(
-        "CALL pr_create_tournament($1, $2, $3, NULL, NULL, NULL, NULL, NULL)",
+        "CALL pr_create_tournament($1, $2, $3, $4, NULL, NULL, NULL, NULL, NULL, NULL)",
     )
     .bind(actor_id)
     .bind(payload.name.trim())
     .bind(payload.max_teams)
+    .bind(poster_image)
     .fetch_one(&pool)
     .await
     {
@@ -133,6 +201,7 @@ pub async fn get_tournaments(State(pool): State<PgPool>) -> impl IntoResponse {
             status: row.get("status"),
             total_slots: row.get("total_slots"),
             available_slots: row.get("available_slots"),
+            poster_image: row.get("poster_image"),
         })
         .collect();
 
@@ -391,5 +460,20 @@ mod tests {
         assert!(valid_max_teams(i32::MAX));
         assert!(!valid_max_teams(0));
         assert!(!valid_max_teams(-1));
+    }
+
+    #[test]
+    fn poster_must_be_bounded_image_data_url() {
+        assert!(super::valid_poster(None));
+        assert!(super::valid_poster(Some("data:image/jpeg;base64,/9j/4AA=")));
+        assert!(super::valid_poster(Some("data:image/png;base64,iVBORw0KGgo=")));
+        assert!(super::valid_poster(Some("data:image/webp;base64,UklGRgAAAABXRUJQ")));
+        assert!(!super::valid_poster(Some("https://example.com/poster.jpg")));
+        assert!(!super::valid_poster(Some("data:image/svg+xml;base64,PHN2Zz4=")));
+        assert!(!super::valid_poster(Some("data:image/png;base64,not-base64")));
+        assert!(!super::valid_poster(Some("data:image/png;base64,a")));
+        assert!(!super::valid_poster(Some("data:image/png;base64,AAAA")));
+        let oversized = format!("data:image/png;base64,{}", "A".repeat(super::MAX_POSTER_LENGTH));
+        assert!(!super::valid_poster(Some(&oversized)));
     }
 }

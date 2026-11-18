@@ -5,7 +5,10 @@
       <AppIcon name="arrow" :size="17" /> Kembali ke Semua Turnamen
     </button>
     <section class="tournament-hero">
-      <img :src="photos.arena" alt="" />
+      <img v-if="selectedTournament.poster_image" :src="selectedTournament.poster_image" alt="" />
+      <div v-else class="poster-fallback hero-fallback">
+        <span>{{ initialOf(selectedTournament.name) }}</span>
+      </div>
       <div class="hero-shade" />
       <div class="tournament-hero-copy">
         <StatusBadge tone="green">{{ selectedTournament.status || 'open' }}</StatusBadge>
@@ -169,8 +172,11 @@
         @click="selectedTournament = tournament"
       >
         <div class="catalog-cover">
-          <img :src="photos.arena" alt="" />
-          <div />
+          <img v-if="tournament.poster_image" :src="tournament.poster_image" alt="" />
+          <div v-else class="poster-fallback">
+            <span>{{ initialOf(tournament.name) }}</span>
+          </div>
+          <div class="cover-shade" />
           <StatusBadge
             :tone="
               tournament.status === 'open'
@@ -198,7 +204,7 @@
             </span>
           </div>
           <div class="progress">
-            <i :style="{ width: `${Math.round(((tournament.total_slots - tournament.available_slots) / tournament.total_slots) * 100)}%` }" />
+            <i :style="{ width: `${slotPercentage(tournament)}%` }" />
           </div>
           <span class="catalog-link">
             Lihat Peserta & Daftar <AppIcon name="arrow" :size="16" />
@@ -239,8 +245,12 @@ const searchTournament = ref('')
 const loading = ref(false)
 const auth = ref(getStoredAuth())
 
-const photos = {
-  arena: "https://images.unsplash.com/photo-1633545495735-25df17fb9f31?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1600",
+const initialOf = (name: string) => (name.trim().slice(0, 1) || '?').toUpperCase()
+
+const slotPercentage = (tournament: ApiTournament) => {
+  if (tournament.total_slots <= 0) return 0
+  const filled = tournament.total_slots - tournament.available_slots
+  return Math.round((filled / tournament.total_slots) * 100)
 }
 
 const filledSlots = computed(() => {
@@ -250,7 +260,7 @@ const filledSlots = computed(() => {
 
 const capacityPercentage = computed(() => {
   if (!selectedTournament.value) return 0
-  return Math.round((filledSlots.value / selectedTournament.value.total_slots) * 100)
+  return slotPercentage(selectedTournament.value)
 })
 
 const visibleTournaments = computed(() =>

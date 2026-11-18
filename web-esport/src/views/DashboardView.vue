@@ -68,7 +68,8 @@
             class="tournament-row"
             @click="router.push('/tournaments')"
           >
-            <img :src="photos.arena" alt="" />
+            <img v-if="t.poster_image" :src="t.poster_image" alt="" />
+            <span v-else class="tournament-fallback">{{ initialOf(t.name) }}</span>
             <span class="date-block">
               <b>ID</b>
               <small>#{{ t.id }}</small>
@@ -128,9 +129,7 @@ const tournaments = ref<ApiTournament[]>([])
 const teams = ref<ApiTeamSummary[]>([])
 const auth = ref(getStoredAuth())
 
-const photos = {
-  arena: "https://images.unsplash.com/photo-1633545495735-25df17fb9f31?crop=entropy&cs=tinysrgb&fit=crop&fm=jpg&q=85&w=1600",
-}
+const initialOf = (name: string) => (name.trim().slice(0, 1) || '?').toUpperCase()
 
 const username = computed(() => profile.value?.username || auth.value.username || 'Player')
 const mmr = computed(() => profile.value?.mmr_point ?? 1000)

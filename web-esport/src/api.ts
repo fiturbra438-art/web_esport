@@ -22,6 +22,7 @@ export interface ApiTournament {
   status: string | null
   total_slots: number
   available_slots: number
+  poster_image?: string | null
 }
 
 export interface ApiTeamSummary {
@@ -165,10 +166,10 @@ export const api = {
   getTournaments: () =>
     apiRequest<ApiTournament[]>("/api/tournaments"),
 
-  createTournament: (name: string, max_teams: number) =>
+  createTournament: (name: string, max_teams: number, poster_image?: string | null) =>
     apiRequest<ApiTournament>("/api/tournaments", {
       method: "POST",
-      body: { name, max_teams },
+      body: { name, max_teams, poster_image: poster_image || null },
       requiresAuth: true,
     }),
 

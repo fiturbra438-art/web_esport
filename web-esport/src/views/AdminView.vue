@@ -68,7 +68,15 @@
           class="table-row"
         >
           <div>
-            <span class="game-logo">{{ t.name.slice(0, 2).toUpperCase() }}</span>
+            <img
+              v-if="t.poster_image"
+              class="game-logo poster-thumb"
+              :src="t.poster_image"
+              alt=""
+            />
+            <span v-else class="game-logo">
+              {{ (t.name.trim().slice(0, 1) || '?').toUpperCase() }}
+            </span>
             <p>
               <strong>{{ t.name }}</strong>
               <small>ID #{{ t.id }}</small>
@@ -95,7 +103,7 @@
     </section>
 
     <!-- MODAL CREATE TOURNAMENT -->
-    <ModalDialog v-if="modal === 'tournament'" title="Buat Turnamen Baru" @close="modal = null">
+    <ModalDialog v-if="modal === 'tournament'" title="Buat Turnamen Baru" @close="closeTournamentModal">
       <form @submit.prevent="handleCreateTournament">
         <label class="field-label">NAMA TURNAMEN</label>
         <input
@@ -113,10 +121,43 @@
           max="64"
           required
         />
+        <label class="field-label" for="tournament-poster">POSTER TURNAMEN (OPSIONAL)</label>
+        <div class="poster-picker">
+          <small class="poster-help" id="tournament-poster-help">PNG, JPG, atau WEBP; maksimal 1,5 MB setelah diproses.</small>
+          <img v-if="newTourneyPoster" :src="newTourneyPoster" alt="Pratinjau poster turnamen" />
+          <div v-else class="poster-picker-empty">
+            <AppIcon name="plus" :size="22" />
+            <span>Belum ada poster</span>
+          </div>
+          <div class="poster-picker-actions">
+            <label class="btn ghost poster-file-btn" :class="{ disabled: posterProcessing }">
+              {{ posterProcessing ? 'Memproses...' : newTourneyPoster ? 'Ganti Gambar' : 'Pilih Gambar' }}
+              <input
+                id="tournament-poster"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                aria-describedby="tournament-poster-help"
+                :disabled="posterProcessing"
+                @change="handlePosterFile"
+              />
+            </label>
+            <button
+              v-if="newTourneyPoster || posterError"
+              type="button"
+              class="danger-icon"
+              title="Hapus poster"
+              aria-label="Hapus poster"
+              @click="clearPoster"
+            >
+              <AppIcon name="trash" :size="16" />
+            </button>
+          </div>
+          <small v-if="posterError" class="poster-error">{{ posterError }}</small>
+        </div>
         <button
           class="btn primary full"
           type="submit"
-          :disabled="loading"
+          :disabled="loading || posterProcessing"
           style="margin-top: 16px;"
         >
           {{ loading ? 'Menyimpan...' : 'Buat Turnamen di Database' }} <AppIcon name="arrow" />
@@ -221,6 +262,10 @@ const teams = ref<ApiTeamSummary[]>([])
 const modal = ref<'tournament' | 'match' | 'result' | null>(null)
 const newTourneyName = ref('')
 const newTourneySlots = ref(16)
+const newTourneyPoster = ref<string | null>(null)
+const posterError = ref('')
+const posterProcessing = ref(false)
+let posterRequest = 0
 
 const matchTourney = ref('')
 const matchTeam1 = ref('')
@@ -259,14 +304,94 @@ onMounted(() => {
   loadData()
 })
 
+const compressPoster = (file: File, maxDimension = 1600, quality = 0.82) =>
+  new Promise<string>((resolve, reject) => {
+    const img = new Image()
+    const url = URL.createObjectURL(file)
+    img.onload = () => {
+      const scale = Math.min(1, maxDimension / img.width, maxDimension / img.height)
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.width * scale))
+      canvas.height = Math.max(1, Math.round(img.height * scale))
+      const ctx = canvas.getContext('2d')
+      URL.revokeObjectURL(url)
+      if (!ctx) {
+        reject(new Error('Canvas tidak didukung browser ini'))
+        return
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const poster = canvas.toDataURL('image/jpeg', quality)
+      if (poster.length > 1_500_000) {
+        reject(new Error('Poster terlalu besar setelah diproses.'))
+        return
+      }
+      resolve(poster)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Gagal membaca gambar'))
+    }
+    img.src = url
+  })
+
+const handlePosterFile = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  posterError.value = ''
+  if (!file) return
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    posterError.value = 'Format poster harus PNG, JPG, atau WEBP.'
+    return
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    posterError.value = 'Ukuran gambar maksimal 8 MB.'
+    return
+  }
+  const request = ++posterRequest
+  posterProcessing.value = true
+  try {
+    const poster = await compressPoster(file)
+    if (request === posterRequest && modal.value === 'tournament') newTourneyPoster.value = poster
+  } catch (error: any) {
+    if (request === posterRequest && modal.value === 'tournament') {
+      posterError.value = error?.message || 'Gagal memproses gambar.'
+    }
+  } finally {
+    if (request === posterRequest) posterProcessing.value = false
+  }
+}
+
+const clearPoster = () => {
+  posterRequest++
+  posterProcessing.value = false
+  newTourneyPoster.value = null
+  posterError.value = ''
+}
+
+const closeTournamentModal = () => {
+  modal.value = null
+  clearPoster()
+}
+
 const handleCreateTournament = async () => {
+  if (loading.value || posterProcessing.value) return
+  if (posterError.value) {
+    emit('toast', posterError.value)
+    return
+  }
   loading.value = true
-  const res = await api.createTournament(newTourneyName.value, newTourneySlots.value)
+  const res = await api.createTournament(
+    newTourneyName.value,
+    newTourneySlots.value,
+    newTourneyPoster.value
+  )
   loading.value = false
   if (res.ok) {
     emit('toast', `Turnamen "${newTourneyName.value}" berhasil dibuat!`)
     modal.value = null
     newTourneyName.value = ''
+    clearPoster()
     loadData()
   } else {
     emit('toast', res.message || "Gagal membuat turnamen (Pastikan Anda login sebagai role 'admin')")

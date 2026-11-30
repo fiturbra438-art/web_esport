@@ -1,6 +1,7 @@
 <template>
+  <transition name="page-view" mode="out-in">
   <!-- DETAIL VIEW -->
-  <div v-if="selectedTeamName && teamDetail" class="page">
+  <div v-if="selectedTeamName && teamDetail" :key="`detail-${selectedTeamName}`" class="page">
     <button class="back-to-catalog" @click="selectedTeamName = null">
       <AppIcon name="arrow" :size="17" /> Kembali ke Semua Tim
     </button>
@@ -14,7 +15,7 @@
         </span>
         <h2>{{ teamDetail.name }}</h2>
         <p>
-          ID Tim #{{ teamDetail.id }} • Total {{ teamDetail.members.length }} Pemain
+          ID Tim #{{ teamDetail.id }} <span>•</span> Kapten {{ currentTeamCaptain || '-' }} <span>•</span> {{ teamDetail.members.length }} Pemain
         </p>
       </div>
       <div class="team-record">
@@ -23,12 +24,16 @@
           <span>ANGGOTA</span>
         </div>
         <div>
+          <b>{{ Math.max(0, 5 - teamDetail.members.length) }}</b>
+          <span>TERSEDIA</span>
+        </div>
+        <div>
           <b>5</b>
           <span>MAX SLOT</span>
         </div>
       </div>
       <button
-        v-if="!isMember"
+        v-if="!isMember && teamDetail.members.length < 5"
         class="btn primary"
         @click="handleJoinTeam(teamDetail.name)"
       >
@@ -61,7 +66,7 @@
             <div class="member-name">
               <strong>
                 {{ member.username }}
-                <span v-if="allTeams.find((t) => t.name === teamDetail?.name)?.captain_username === member.username" class="captain">
+                <span v-if="currentTeamCaptain === member.username" class="captain">
                   <AppIcon name="crown" :size="13" /> KAPTEN
                 </span>
               </strong>
@@ -69,11 +74,11 @@
             </div>
             <div class="member-role">
               <span>ROLE</span>
-              <strong>{{ allTeams.find((t) => t.name === teamDetail?.name)?.captain_username === member.username ? 'Team Captain' : 'Player' }}</strong>
+              <strong>{{ currentTeamCaptain === member.username ? 'Team Captain' : 'Player' }}</strong>
             </div>
             <StatusBadge>{{ member.status }}</StatusBadge>
             <div
-              v-if="isCaptain && allTeams.find((t) => t.name === teamDetail?.name)?.captain_username !== member.username"
+              v-if="isCaptain && currentTeamCaptain !== member.username"
               class="row-actions"
             >
               <button
@@ -95,25 +100,31 @@
       </section>
 
       <aside>
-        <SectionTitle kicker="TEAM ACTIONS" title="Tindakan Tim" />
+        <SectionTitle kicker="TEAM ACTIONS" title="Informasi &amp; Tindakan" />
         <div class="info-card">
           <div class="info-row">
             <span>Nama Tim</span>
             <b>{{ teamDetail.name }}</b>
           </div>
           <div class="info-row">
-            <span>ID Backend</span>
+            <span>ID Tim</span>
             <b>#{{ teamDetail.id }}</b>
           </div>
           <div class="info-row">
+            <span>Kapten</span>
+            <b>{{ currentTeamCaptain || '-' }}</b>
+          </div>
+          <div class="info-row">
             <span>Status</span>
-            <StatusBadge tone="green">Aktif di API</StatusBadge>
+            <StatusBadge tone="green">Roster Aktif</StatusBadge>
           </div>
         </div>
-        <div class="danger-zone" style="margin-top: 20px;">
+        <div v-if="isMember || isCaptain" class="danger-zone" style="margin-top: 20px;">
           <div>
-            <AppIcon name="shield" />
-            <strong>{{ isCaptain ? 'Zona Kapten' : 'Zona Anggota' }}</strong>
+            <strong>
+              <AppIcon name="shield" :size="17" />
+              {{ isCaptain ? 'Zona Kapten' : 'Zona Anggota' }}
+            </strong>
             <p>
               {{ isCaptain
                 ? 'Sebagai kapten, kamu dapat membubarkan tim atau keluar setelah transfer kapten.'
@@ -125,7 +136,7 @@
               Keluar dari Tim (Pindah Kapten)
             </button>
             <button
-              style="background: rgba(255, 118, 87, 0.2); border-color: var(--orange); color: var(--orange);"
+              style="background: rgba(255, 107, 87, 0.2); border-color: var(--lime); color: #ff9a8b;"
               @click="handleDeleteTeam(teamDetail.name)"
             >
               Bubarkan Tim
@@ -140,17 +151,17 @@
   </div>
 
   <!-- LIST VIEW -->
-  <div v-else class="page team-hub">
+  <div v-else key="team-list" class="page team-hub">
     <section class="team-hub-head">
       <div>
         <span class="eyebrow">
-          <i /> MY SQUADS
+          <i /> YOUR SQUADS
         </span>
         <h2>
-          TIM <em>SAYA.</em>
+          SEMUA TIMMU, <em>SATU TEMPAT.</em>
         </h2>
         <p>
-          Daftar tim esport di mana Anda terdaftar sebagai anggota atau kapten tim.
+          Berpindah roster, pantau komposisi pemain, dan kelola tim kompetitif yang kamu ikuti.
         </p>
       </div>
       <div class="team-hub-actions">
@@ -173,65 +184,116 @@
         <span>SEBAGAI KAPTEN</span>
       </div>
       <div>
-        <strong>5</strong>
-        <span>MAX ROSTER</span>
+        <strong>{{ allTeams.length }}</strong>
+        <span>TOTAL TIM TERDAFTAR</span>
       </div>
     </div>
 
-    <SectionTitle kicker="JOINED TEAMS" title="Tim yang Kamu Masuki" />
+    <section>
+      <SectionTitle kicker="MY TEAMS" title="Tim yang Kamu Ikuti" />
 
-    <p v-if="loadingJoined" style="padding: 20px; color: var(--muted);">
-      Memuat tim yang kamu ikuti...
-    </p>
-    <div v-else-if="joinedTeams.length > 0" class="player-team-grid">
-      <button
-        v-for="(team, index) in joinedTeams"
-        :key="team.id"
-        class="player-team-card"
-        @click="selectedTeamName = team.name"
-      >
-        <div :class="`player-team-cover team-gradient-${index % 3}`">
-          <span class="player-team-mark">
-            {{ team.name.slice(0, 2).toUpperCase() }}
-          </span>
-          <StatusBadge :tone="team.captain_username === auth.username ? 'purple' : 'green'">
-            {{ team.captain_username === auth.username ? 'Kapten' : 'Anggota' }}
-          </StatusBadge>
-        </div>
-        <div class="player-team-body">
-          <span>ID #{{ team.id }}</span>
-          <h3>{{ team.name }}</h3>
-          <p>Kapten: {{ team.captain_username }}</p>
-          <div class="team-avatar-stack">
-            <span>{{ team.captain_username.slice(0, 2).toUpperCase() }}</span>
-            <span v-if="team.member_count > 1" class="empty-slot">+{{ team.member_count - 1 }}</span>
+      <p v-if="loadingJoined" style="padding: 20px; color: var(--muted);">
+        Memuat tim yang kamu ikuti...
+      </p>
+      <div v-else-if="joinedTeams.length > 0" class="player-team-grid">
+        <button
+          v-for="(team, index) in joinedTeams"
+          :key="team.id"
+          class="player-team-card"
+          @click="selectedTeamName = team.name"
+        >
+          <div :class="`player-team-cover team-gradient-${index % 3}`">
+            <span class="player-team-mark">
+              {{ team.name.slice(0, 2).toUpperCase() }}
+            </span>
+            <StatusBadge :tone="team.captain_username === auth.username ? 'purple' : 'green'">
+              {{ team.captain_username === auth.username ? 'Kapten' : 'Anggota' }}
+            </StatusBadge>
           </div>
-          <div class="player-team-stats">
-            <div>
-              <strong>{{ team.member_count }}</strong>
-              <span>ANGGOTA</span>
+          <div class="player-team-body">
+            <span>ID #{{ team.id }}</span>
+            <h3>{{ team.name }}</h3>
+            <p>Kapten: {{ team.captain_username }}</p>
+            <div class="team-avatar-stack">
+              <span>{{ team.captain_username.slice(0, 2).toUpperCase() }}</span>
+              <span v-if="team.member_count > 1" class="empty-slot">+{{ team.member_count - 1 }}</span>
             </div>
-            <div>
-              <strong>5</strong>
-              <span>SLOT</span>
+            <div class="player-team-stats">
+              <div>
+                <strong>{{ team.member_count }}</strong>
+                <span>ANGGOTA</span>
+              </div>
+              <div>
+                <strong>{{ Math.max(0, 5 - team.member_count) }}</strong>
+                <span>TERSEDIA</span>
+              </div>
+              <div>
+                <strong>5</strong>
+                <span>MAX SLOT</span>
+              </div>
+              <AppIcon name="arrow" :size="18" />
             </div>
-            <AppIcon name="arrow" :size="18" />
           </div>
-        </div>
-      </button>
-    </div>
-    <div v-else class="empty-state">
-      <div>
-        <AppIcon name="users" :size="32" />
+        </button>
       </div>
-      <h3>Kamu belum bergabung ke tim manapun</h3>
-      <p>Gunakan tombol di atas untuk membuat tim baru atau bergabung ke tim yang sudah ada.</p>
-    </div>
+      <div v-else class="empty-state">
+        <div>
+          <AppIcon name="users" :size="30" />
+        </div>
+        <h3>Kamu belum bergabung ke tim manapun</h3>
+        <p>Gunakan tombol di atas untuk membuat tim baru atau pilih tim dari direktori di bawah untuk bergabung.</p>
+      </div>
+    </section>
+
+    <section v-if="otherTeams.length > 0">
+      <SectionTitle kicker="LEAGUE DIRECTORY" :title="`Daftar Tim Lainnya (${otherTeams.length})`" />
+      <div class="player-team-grid">
+        <button
+          v-for="(team, index) in otherTeams"
+          :key="team.id"
+          class="player-team-card"
+          @click="selectedTeamName = team.name"
+        >
+          <div :class="`player-team-cover team-gradient-${(index + 1) % 3}`">
+            <span class="player-team-mark">
+              {{ team.name.slice(0, 2).toUpperCase() }}
+            </span>
+            <StatusBadge :tone="team.member_count >= 5 ? 'gray' : 'green'">
+              {{ team.member_count >= 5 ? 'Penuh' : 'Terbuka' }}
+            </StatusBadge>
+          </div>
+          <div class="player-team-body">
+            <span>ID #{{ team.id }}</span>
+            <h3>{{ team.name }}</h3>
+            <p>Kapten: {{ team.captain_username }}</p>
+            <div class="team-avatar-stack">
+              <span>{{ team.captain_username.slice(0, 2).toUpperCase() }}</span>
+              <span v-if="team.member_count > 1" class="empty-slot">+{{ team.member_count - 1 }}</span>
+            </div>
+            <div class="player-team-stats">
+              <div>
+                <strong>{{ team.member_count }}</strong>
+                <span>ANGGOTA</span>
+              </div>
+              <div>
+                <strong>{{ Math.max(0, 5 - team.member_count) }}</strong>
+                <span>TERSEDIA</span>
+              </div>
+              <div>
+                <strong>5</strong>
+                <span>MAX SLOT</span>
+              </div>
+              <AppIcon name="arrow" :size="18" />
+            </div>
+          </div>
+        </button>
+      </div>
+    </section>
 
     <!-- MODAL JOIN TEAM -->
     <ModalDialog v-if="joinOpen" title="Gabung ke Tim" @close="joinOpen = false">
       <p class="modal-copy">
-        Ketik nama tim yang ingin Anda ikuti. Sistem akan mencocokkan nama tim yang terdaftar di database.
+        Pilih tim dari daftar atau ketik nama tim yang ingin kamu ikuti.
       </p>
       <label class="field-label">NAMA TIM</label>
       <input
@@ -241,25 +303,25 @@
         autofocus
       />
       <div
-        v-if="targetTeamJoin"
-        style="margin: 10px 0; max-height: 140px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px;"
+        v-if="filteredJoinableTeams.length > 0"
+        style="margin: 12px 0; max-height: 160px; overflow-y: auto; border: 1px solid var(--line); border-radius: 13px; background: rgba(0, 0, 0, 0.14);"
       >
         <div
-          v-for="t in allTeams.filter((tm) => tm.name.toLowerCase().includes(targetTeamJoin.toLowerCase()))"
+          v-for="t in filteredJoinableTeams"
           :key="t.id"
           :style="{
-            padding: '8px 12px',
+            padding: '10px 14px',
             cursor: 'pointer',
             borderBottom: '1px solid var(--line)',
-            fontSize: '12px',
+            fontSize: '12.5px',
             display: 'flex',
             justifyContent: 'space-between',
-            background: targetTeamJoin.toLowerCase() === t.name.toLowerCase() ? 'rgba(199,241,53,0.12)' : 'transparent'
+            background: targetTeamJoin.toLowerCase() === t.name.toLowerCase() ? 'rgba(255, 107, 87, 0.16)' : 'transparent'
           }"
           @click="targetTeamJoin = t.name"
         >
           <strong>{{ t.name }}</strong>
-          <span style="color: var(--muted);">Kapten: {{ t.captain_username }}</span>
+          <span style="color: var(--muted);">Kapten: {{ t.captain_username }} ({{ t.member_count }}/5)</span>
         </div>
       </div>
       <button
@@ -275,12 +337,15 @@
     <!-- MODAL CREATE TEAM -->
     <ModalDialog v-if="createOpen" title="Buat Tim Baru" @close="createOpen = false">
       <form @submit.prevent="handleCreateTeam">
+        <p class="modal-copy">
+          Bentuk tim baru dan undang rekan satu skuad untuk mengikuti turnamen bersama.
+        </p>
         <label class="field-label">NAMA TIM</label>
         <input
           v-model="teamNameInput"
           class="input"
           required
-          placeholder="Contoh: GARUDA CYBER"
+          placeholder="Contoh: GARUDA FORCE"
         />
         <button
           class="btn primary full"
@@ -293,6 +358,7 @@
       </form>
     </ModalDialog>
   </div>
+  </transition>
 </template>
 
 <script setup lang="ts">
@@ -319,18 +385,29 @@ const loading = ref(false)
 const loadingJoined = ref(true)
 const auth = ref(getStoredAuth())
 
+const currentTeamCaptain = computed(() => {
+  if (!teamDetail.value) return ''
+  return allTeams.value.find((t) => t.name === teamDetail.value?.name)?.captain_username || ''
+})
+
 const isCaptain = computed(() => {
-  if (!teamDetail.value) return false
-  const directMatch = teamDetail.value.members.some(
-    (m) => m.username === auth.value.username && teamDetail.value?.captain_id
-  )
-  const summaryMatch = allTeams.value.find((t) => t.name === teamDetail.value?.name)?.captain_username === auth.value.username
-  return directMatch || summaryMatch
+  if (!teamDetail.value || !auth.value.username) return false
+  return currentTeamCaptain.value === auth.value.username
 })
 
 const isMember = computed(() => {
-  if (!teamDetail.value) return false
+  if (!teamDetail.value || !auth.value.username) return false
   return teamDetail.value.members.some((m) => m.username === auth.value.username)
+})
+
+const otherTeams = computed(() => {
+  const joinedIds = new Set(joinedTeams.value.map((t) => t.id))
+  return allTeams.value.filter((t) => !joinedIds.has(t.id))
+})
+
+const filteredJoinableTeams = computed(() => {
+  const q = targetTeamJoin.value.trim().toLowerCase()
+  return allTeams.value.filter((tm) => !q || tm.name.toLowerCase().includes(q))
 })
 
 const loadTeams = async () => {
@@ -383,12 +460,12 @@ const handleCreateTeam = async () => {
     return
   }
   loading.value = true
-  const res = await api.createTeam(teamNameInput.value, auth.value.username)
+  const res = await api.createTeam(teamNameInput.value.trim(), auth.value.username)
   loading.value = false
   if (res.ok) {
-    emit('toast', `Tim "${teamNameInput.value}" berhasil dibuat!`)
+    emit('toast', `Tim "${teamNameInput.value.trim()}" berhasil dibuat!`)
     createOpen.value = false
-    const createdName = teamNameInput.value
+    const createdName = teamNameInput.value.trim()
     teamNameInput.value = ''
     await loadTeams()
     selectedTeamName.value = createdName
@@ -469,6 +546,7 @@ const handleTransferCaptain = async (teamName: string, newCaptain: string) => {
   const res = await api.transferCaptain(teamName, newCaptain)
   if (res.ok) {
     emit('toast', `Kapten tim berhasil dipindahkan ke ${newCaptain}`)
+    await loadTeams()
     const r = await api.getTeamProfile(teamName)
     if (r.ok && r.data) teamDetail.value = r.data
   } else {
@@ -480,6 +558,7 @@ const handleRemoveMember = async (teamName: string, memberUsername: string) => {
   const res = await api.removeTeamMember(teamName, memberUsername)
   if (res.ok) {
     emit('toast', `${memberUsername} berhasil dikeluarkan dari tim`)
+    await loadTeams()
     const r = await api.getTeamProfile(teamName)
     if (r.ok && r.data) teamDetail.value = r.data
   } else {

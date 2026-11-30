@@ -1,6 +1,7 @@
 <template>
+  <transition name="page-view" mode="out-in">
   <!-- DETAIL VIEW -->
-  <div v-if="selectedTournament" class="page">
+  <div v-if="selectedTournament" :key="`tourney-${selectedTournament.id}`" class="page">
     <button class="back-to-catalog" @click="selectedTournament = null">
       <AppIcon name="arrow" :size="17" /> Kembali ke Semua Turnamen
     </button>
@@ -12,10 +13,10 @@
       <div class="hero-shade" />
       <div class="tournament-hero-copy">
         <StatusBadge tone="green">{{ selectedTournament.status || 'open' }}</StatusBadge>
-        <span class="event-code">API / ID #{{ selectedTournament.id }}</span>
+        <span class="event-code">AC / EVENT #{{ selectedTournament.id }}</span>
         <h2>{{ selectedTournament.name }}</h2>
         <p>
-          Turnamen resmi terdaftar di database Axum. Daftarkan tim Anda sekarang untuk memperebutkan gelar juara.
+          Turnamen kompetitif resmi musim ini. Daftarkan tim terbaikmu sekarang dan rebut gelar juara di bracket utama.
         </p>
         <div class="event-meta">
           <span>
@@ -24,37 +25,105 @@
           <span>
             <AppIcon name="users" /> {{ selectedTournament.available_slots }} Slot Tersedia
           </span>
+          <span>
+            <AppIcon name="gamepad" /> 5v5 • Single Elimination
+          </span>
         </div>
       </div>
     </section>
 
     <div class="tournament-layout">
       <section>
-        <SectionTitle kicker="PARTICIPANTS" :title="`Tim Terdaftar (${registeredTeams.length})`" />
-        <div class="roster-list" style="margin-top: 16px;">
-          <template v-if="registeredTeams.length > 0">
-            <article
-              v-for="(team, idx) in registeredTeams"
-              :key="team.team_id"
-              class="roster-row"
-            >
-              <div :class="`avatar large av${idx % 4}`">
-                {{ team.team_name.slice(0, 2).toUpperCase() }}
-              </div>
-              <div class="member-name">
-                <strong>{{ team.team_name }}</strong>
-                <small>Kapten: {{ team.captain_username }}</small>
-              </div>
-              <div class="member-role">
-                <span>TERDAFTAR</span>
-                <strong>{{ team.registered_at.slice(0, 10) }}</strong>
-              </div>
-              <StatusBadge tone="green">Terverifikasi</StatusBadge>
-            </article>
-          </template>
-          <p v-else style="padding: 20px; color: var(--muted);">
-            Belum ada tim yang mendaftar ke turnamen ini.
+        <SectionTitle kicker="OVERVIEW" title="Tentang &amp; Regulasi Turnamen" />
+        <div class="content-card prose markdown-body" style="margin-bottom: 18px;">
+          <p>
+            <strong>{{ selectedTournament.name }}</strong> mempertemukan <code>{{ selectedTournament.total_slots }} TIM</code> terbaik dalam format eliminasi langsung (<em>Single Elimination</em>). Setiap tim wajib memiliki kapten aktif untuk melakukan registrasi ke dalam bracket pertandingan.
           </p>
+          <blockquote>
+            <p>
+              <strong>Catatan Kompetisi:</strong> Pastikan seluruh anggota roster telah bergabung di halaman <code>Tim Saya</code> sebelum kapten mengunci pendaftaran turnamen.
+            </p>
+          </blockquote>
+          <h3>Format Kompetisi</h3>
+          <div class="format-grid">
+            <div>
+              <b>01</b>
+              <strong>REGISTRASI</strong>
+              <span>KUOTA {{ selectedTournament.total_slots }} TIM</span>
+            </div>
+            <div>
+              <b>02</b>
+              <strong>BRACKET</strong>
+              <span>SINGLE ELIMINATION</span>
+            </div>
+            <div>
+              <b>03</b>
+              <strong>GRAND FINAL</strong>
+              <span>PENENTUAN JUARA</span>
+            </div>
+          </div>
+          <h3>Peraturan &amp; Ketentuan Roster</h3>
+          <ul>
+            <li>Setiap skuad terdiri dari maksimal <strong>5 pemain aktif</strong> di dalam satu roster resmi.</li>
+            <li>Hanya <code>Team Captain</code> yang memiliki otorisasi untuk mendaftarkan tim ke turnamen.</li>
+            <li>Tim wajib hadir di lobby pertandingan minimal <code>15 menit</code> sebelum jadwal match dimulai.</li>
+          </ul>
+          <h3>Tahapan Bracket</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Tahap</th>
+                <th>Format Match</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Babak Kualifikasi</strong></td>
+                <td><code>Best of 1 (BO1)</code></td>
+                <td>Eliminasi langsung hingga semifinal</td>
+              </tr>
+              <tr>
+                <td><strong>Semifinal</strong></td>
+                <td><code>Best of 3 (BO3)</code></td>
+                <td>Perebutan tiket menuju babak puncak</td>
+              </tr>
+              <tr>
+                <td><strong>Grand Final</strong></td>
+                <td><code>Best of 5 (BO5)</code></td>
+                <td>Penentuan juara utama turnamen</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <SectionTitle kicker="PARTICIPANTS" :title="`Tim Terdaftar (${registeredTeams.length})`" />
+        <div v-if="registeredTeams.length > 0" class="roster-list" style="margin-top: 14px;">
+          <article
+            v-for="(team, idx) in registeredTeams"
+            :key="team.team_id"
+            class="roster-row"
+          >
+            <div :class="`avatar large av${idx % 4}`">
+              {{ team.team_name.slice(0, 2).toUpperCase() }}
+            </div>
+            <div class="member-name">
+              <strong>{{ team.team_name }}</strong>
+              <small>Kapten: {{ team.captain_username }}</small>
+            </div>
+            <div class="member-role">
+              <span>TERDAFTAR</span>
+              <strong>{{ team.registered_at.slice(0, 10) }}</strong>
+            </div>
+            <StatusBadge tone="green">Terverifikasi</StatusBadge>
+          </article>
+        </div>
+        <div v-else class="empty-state" style="min-height: 200px; margin-top: 14px;">
+          <div>
+            <AppIcon name="users" :size="28" />
+          </div>
+          <h3>Belum ada tim peserta</h3>
+          <p>Jadilah tim pertama yang mendaftar ke turnamen ini melalui kartu pendaftaran di samping.</p>
         </div>
       </section>
 
@@ -114,22 +183,33 @@
             Lihat Jadwal Pertandingan
           </button>
         </div>
+
+        <div class="organizer">
+          <div class="organizer-logo">AC</div>
+          <div>
+            <span>PENYELENGGARA</span>
+            <strong>ARENA CORE OFFICIAL</strong>
+            <small>
+              <AppIcon name="check" :size="13" /> Terverifikasi
+            </small>
+          </div>
+        </div>
       </aside>
     </div>
   </div>
 
   <!-- BROWSER VIEW -->
-  <div v-else class="page tournament-browser">
+  <div v-else key="tourney-browser" class="page tournament-browser">
     <section class="tournament-browser-head">
       <div>
         <span class="eyebrow">
-          <i /> COMPETE & GROW
+          <i /> COMPETE &amp; GROW
         </span>
         <h2>
-          TURNAMEN <em>RESMI ESPORTS.</em>
+          TEMUKAN TURNAMEN <em>BERIKUTNYA.</em>
         </h2>
         <p>
-          Daftar turnamen aktif yang disinkronkan secara langsung dari backend database Axum.
+          Semua turnamen aktif tersedia di sini. Pilih turnamen untuk melihat detail format kompetisi dan mendaftarkan timmu.
         </p>
       </div>
       <div class="browser-total">
@@ -144,7 +224,7 @@
         <input
           v-model="searchTournament"
           aria-label="Cari turnamen"
-          placeholder="Cari turnamen esport..."
+          placeholder="Cari nama turnamen..."
         />
         <button
           v-if="searchTournament"
@@ -207,7 +287,7 @@
             <i :style="{ width: `${slotPercentage(tournament)}%` }" />
           </div>
           <span class="catalog-link">
-            Lihat Peserta & Daftar <AppIcon name="arrow" :size="16" />
+            Lihat Peserta &amp; Daftar <AppIcon name="arrow" :size="16" />
           </span>
         </div>
       </button>
@@ -218,9 +298,10 @@
         <AppIcon name="search" :size="30" />
       </div>
       <h3>Turnamen tidak ditemukan</h3>
-      <p>Belum ada turnamen yang sesuai atau dibuat di database backend.</p>
+      <p>Belum ada turnamen yang sesuai dengan kata kunci pencarianmu.</p>
     </div>
   </div>
+  </transition>
 </template>
 
 <script setup lang="ts">

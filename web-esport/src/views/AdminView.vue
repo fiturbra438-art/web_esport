@@ -1,14 +1,14 @@
 <template>
-  <div v-if="auth.role !== 'admin'" class="page" style="text-align: center; padding-top: 100px;">
-    <div style="max-width: 480px; margin: auto; background: var(--panel); padding: 36px; border: 1px solid var(--line);">
-      <div style="color: var(--orange); margin-bottom: 16px;">
-        <AppIcon name="shield" :size="48" />
+  <div v-if="auth.role !== 'admin'" class="page">
+    <div class="empty-state" style="max-width: 480px; margin: 48px auto;">
+      <div>
+        <AppIcon name="shield" :size="32" />
       </div>
-      <h2 style="margin-bottom: 12px;">Akses Ditolak (403)</h2>
-      <p style="color: var(--muted); margin-bottom: 24px;">
-        Halaman Control Center Admin hanya dapat diakses oleh akun dengan role <strong>admin</strong>. Akun player biasa tidak memiliki izin ke halaman ini.
+      <h3>Akses Ditolak (403)</h3>
+      <p>
+        Halaman Control Center Admin hanya dapat diakses oleh akun dengan role <strong>admin</strong>.
       </p>
-      <button class="btn primary full" @click="router.push('/')">
+      <button class="btn primary" style="margin-top: 16px;" @click="router.push('/')">
         Kembali ke Dashboard Player
       </button>
     </div>
@@ -54,11 +54,11 @@
     </section>
 
     <section style="margin-top: 20px;">
-      <SectionTitle kicker="MANAGEMENT" title="Daftar Turnamen di Database" />
-      <div class="table-card">
+      <SectionTitle kicker="MANAGEMENT" title="Daftar Turnamen" />
+      <div v-if="tournaments.length > 0" class="table-card">
         <div class="table-head">
           <span>TURNAMEN</span>
-          <span>KUOTA & TERISI</span>
+          <span>KUOTA &amp; TERISI</span>
           <span>STATUS</span>
           <span>AKSI ADMIN</span>
         </div>
@@ -99,6 +99,13 @@
             </button>
           </div>
         </div>
+      </div>
+      <div v-else class="empty-state">
+        <div>
+          <AppIcon name="trophy" :size="30" />
+        </div>
+        <h3>Belum ada turnamen terdaftar</h3>
+        <p>Gunakan tombol "Buat Turnamen" di atas untuk menambahkan turnamen baru.</p>
       </div>
     </section>
 
@@ -160,7 +167,7 @@
           :disabled="loading || posterProcessing"
           style="margin-top: 16px;"
         >
-          {{ loading ? 'Menyimpan...' : 'Buat Turnamen di Database' }} <AppIcon name="arrow" />
+          {{ loading ? 'Menyimpan...' : 'Buat Turnamen Baru' }} <AppIcon name="arrow" />
         </button>
       </form>
     </ModalDialog>
@@ -282,10 +289,10 @@ const apiOnline = ref<boolean | null>(null)
 const apiHost = typeof window !== 'undefined' && window.location.host ? window.location.host : 'same-origin'
 
 const stats = computed<{ label: string; value: string; meta: string; icon: IconName }[]>(() => [
-  { label: 'Turnamen di Database', value: String(tournaments.value.length), meta: 'Tersimpan di PostgreSQL', icon: 'trophy' },
-  { label: 'Tim Terdaftar', value: String(teams.value.length), meta: 'Aktif di server Axum', icon: 'users' },
+  { label: 'Turnamen Aktif', value: String(tournaments.value.length), meta: 'Di seluruh kompetisi', icon: 'trophy' },
+  { label: 'Tim Terdaftar', value: String(teams.value.length), meta: 'Skuad aktif di liga', icon: 'users' },
   { label: 'Akses Admin', value: auth.value.role === 'admin' ? 'AKTIF' : 'NON-ADMIN', meta: auth.value.username || 'Anonymous', icon: 'shield' },
-  { label: 'Status API', value: apiOnline.value === false ? 'OFFLINE' : 'ONLINE', meta: apiHost, icon: 'bolt' },
+  { label: 'Status Server', value: apiOnline.value === false ? 'OFFLINE' : 'ONLINE', meta: apiHost, icon: 'bolt' },
 ])
 
 const loadData = async () => {

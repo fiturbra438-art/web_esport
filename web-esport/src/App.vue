@@ -28,25 +28,23 @@
           </div>
         </div>
         <div class="top-actions">
-          <label class="search">
-            <AppIcon name="search" :size="17" />
-            <input aria-label="Cari data admin" placeholder="Cari tim, match, ID..." />
-            <kbd>⌘ K</kbd>
-          </label>
+          <button class="admin-player-link" @click="router.push('/')">
+            <AppIcon name="arrow" :size="15" /> Kembali ke Player
+          </button>
           <span class="system-status">
             <i /> ALL SYSTEMS OPERATIONAL
           </span>
-          <button class="icon-btn notification" aria-label="Notifikasi admin">
-            <AppIcon name="bell" :size="19" />
-            <i />
-          </button>
           <button class="icon-btn" aria-label="Keluar" @click="logout">
             <AppIcon name="logOut" :size="18" />
           </button>
         </div>
       </header>
       <main>
-        <router-view @toast="showToast" />
+        <router-view v-slot="{ Component }">
+          <transition name="page-view" mode="out-in">
+            <component :is="Component" :key="route.path" @toast="showToast" />
+          </transition>
+        </router-view>
       </main>
     </div>
 
@@ -113,7 +111,6 @@
         >
           <AppIcon :name="item.icon" />
           <span>{{ item.label }}</span>
-          <em v-if="item.path === '/schedule'">3</em>
         </button>
 
         <button
@@ -127,15 +124,28 @@
       </nav>
 
       <div class="sidebar-user">
-        <div class="avatar">{{ currentUser.slice(0, 2).toUpperCase() }}</div>
+        <div class="avatar">{{ (currentUser || 'Player').slice(0, 2).toUpperCase() }}</div>
         <div>
-          <strong>{{ currentUser }}</strong>
+          <strong>{{ currentUser || 'Guest Player' }}</strong>
           <span>
-            <i /> Online
+            <i /> {{ isAuthenticated ? 'Online' : 'Guest Mode' }}
           </span>
         </div>
-        <button aria-label="Keluar" @click="logout">
+        <button
+          v-if="isAuthenticated"
+          aria-label="Keluar"
+          title="Keluar"
+          @click="logout"
+        >
           <AppIcon name="logOut" :size="18" />
+        </button>
+        <button
+          v-else
+          aria-label="Masuk"
+          title="Masuk"
+          @click="router.push('/login')"
+        >
+          <AppIcon name="arrow" :size="18" />
         </button>
       </div>
     </aside>
@@ -157,17 +167,35 @@
           </div>
         </div>
         <div class="top-actions">
-          <button class="icon-btn notification" aria-label="Notifikasi">
-            <AppIcon name="bell" :size="19" />
-            <i />
+          <button
+            v-if="!isAuthenticated"
+            class="btn primary"
+            @click="router.push('/login')"
+          >
+            Masuk Akun
+          </button>
+          <button
+            v-else
+            class="icon-btn"
+            aria-label="Profil Saya"
+            title="Profil Saya"
+            @click="router.push('/profile')"
+          >
+            <AppIcon name="user" :size="19" />
           </button>
         </div>
       </header>
       <main>
-        <router-view
-          @toast="showToast"
-          @open-update-username="editUsernameOpen = true"
-        />
+        <router-view v-slot="{ Component }">
+          <transition name="page-view" mode="out-in">
+            <component
+              :is="Component"
+              :key="route.path"
+              @toast="showToast"
+              @open-update-username="editUsernameOpen = true"
+            />
+          </transition>
+        </router-view>
       </main>
     </div>
 
@@ -179,7 +207,7 @@
     >
       <form @submit.prevent="handleUpdateUsernameSubmit">
         <p class="modal-copy">
-          Ubah username akun Anda saat ini. Perubahan akan disimpan secara permanen di database backend.
+          Perbarui identitas kompetitif akun Anda saat ini. Perubahan akan langsung diterapkan pada profil dan roster tim.
         </p>
         <label class="field-label">USERNAME BARU</label>
         <input
@@ -206,7 +234,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, getStoredAuth, setStoredAuth, clearStoredAuth } from './api'
 import AppIcon, { IconName } from './components/AppIcon.vue'
@@ -223,13 +251,14 @@ const navItems: { path: string; label: string; icon: IconName }[] = [
   { path: '/schedule', label: 'Jadwal', icon: 'calendar' },
 ]
 
-const currentUser = ref('Player')
+const currentUser = ref('')
 const currentRole = ref('user')
 const mobileNav = ref(false)
 const toastMessage = ref('')
 const editUsernameOpen = ref(false)
 const newUsernameVal = ref('')
 
+const isAuthenticated = computed(() => Boolean(currentUser.value))
 const isAuthRoute = computed(() => route.path === '/login' || route.path === '/register')
 
 const pageTitle = computed(() => (route.meta?.title as string) || 'Dashboard Player')
@@ -243,13 +272,20 @@ const showToast = (text: string) => {
 
 const syncAuth = () => {
   const auth = getStoredAuth()
-  currentUser.value = auth.username || 'Player'
+  currentUser.value = auth.username || ''
   currentRole.value = auth.role || 'user'
 }
 
 onMounted(() => {
   syncAuth()
 })
+
+watch(
+  () => route.path,
+  () => {
+    syncAuth()
+  }
+)
 
 const navigateTo = (path: string) => {
   router.push(path)
@@ -264,7 +300,7 @@ const handleLoginSuccess = (user: string, role: string) => {
 
 const logout = () => {
   clearStoredAuth()
-  currentUser.value = 'Player'
+  currentUser.value = ''
   currentRole.value = 'user'
   router.push('/login')
   showToast('Berhasil keluar dari akun')

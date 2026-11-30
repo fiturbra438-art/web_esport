@@ -1,13 +1,15 @@
 <template>
-  <div v-if="!auth.username" class="page" style="text-align: center; padding-top: 80px;">
-    <div style="max-width: 440px; margin: auto; background: var(--panel); padding: 32px; border: 1px solid var(--line);">
-      <AppIcon name="lock" :size="44" />
-      <h2 style="margin: 16px 0 8px;">Belum Masuk</h2>
-      <p style="color: var(--muted); margin-bottom: 20px;">
-        Silakan login untuk melihat dashboard profil dan riwayat kompetisimu.
+  <div v-if="!auth.username" class="page">
+    <div class="empty-state" style="max-width: 480px; margin: 48px auto;">
+      <div>
+        <AppIcon name="lock" :size="30" />
+      </div>
+      <h3>Belum Masuk ke Akun</h3>
+      <p>
+        Silakan masuk ke akun Anda untuk melihat dashboard profil, rating MMR, dan daftar tim yang Anda pimpin.
       </p>
-      <button class="btn primary full" @click="router.push('/login')">
-        Masuk ke Arena
+      <button class="btn primary" style="margin-top: 16px;" @click="router.push('/login')">
+        Masuk ke Arena <AppIcon name="arrow" :size="17" />
       </button>
     </div>
   </div>
@@ -20,10 +22,10 @@
           <i /> OFFICIAL PROFILE CARD
         </span>
         <h2>
-          {{ profile?.username || auth.username }} <em>#{{ profile?.id || 'ID' }}</em>
+          {{ profile?.username || auth.username }} <em>#{{ profile?.id || '01' }}</em>
         </h2>
         <p>
-          Role: <strong>{{ (auth.role || 'user').toUpperCase() }}</strong> • Status: Terverifikasi di Database
+          Peran: <strong>{{ (auth.role || 'user').toUpperCase() }}</strong> • Status: Akun Kompetitif Terverifikasi
         </p>
         <div class="banner-actions" style="margin-top: 18px;">
           <button class="btn primary" @click="emit('open-update-username')">
@@ -35,7 +37,7 @@
         </div>
       </div>
       <div class="rank-card">
-        <span class="rank-label">RANK & TIER RESMI</span>
+        <span class="rank-label">RANK &amp; TIER RESMI</span>
         <div class="rank-emblem">
           <AppIcon name="shield" :size="48" />
           <b>{{ Math.max(1, Math.floor(mmr / 500)) }}</b>
@@ -70,53 +72,55 @@
     <div class="dashboard-columns" style="margin-top: 32px;">
       <section>
         <SectionTitle kicker="CAPTAINCY" title="Tim yang Kamu Pimpin" />
-        <div class="roster-list" style="margin-top: 14px;">
-          <template v-if="myTeams.length > 0">
-            <article
-              v-for="(t, idx) in myTeams"
-              :key="t.id"
-              class="roster-row"
-              style="cursor: pointer;"
-              @click="router.push('/teams')"
-            >
-              <div :class="`avatar large av${idx % 4}`">
-                {{ t.name.slice(0, 2).toUpperCase() }}
-              </div>
-              <div class="member-name">
-                <strong>{{ t.name }}</strong>
-                <small>ID #{{ t.id }} • {{ t.member_count }} Anggota</small>
-              </div>
-              <div class="member-role">
-                <span>ROLE</span>
-                <strong>KAPTEN</strong>
-              </div>
-              <StatusBadge tone="purple">Kapten</StatusBadge>
-            </article>
-          </template>
-          <p v-else style="padding: 20px; color: var(--muted);">
-            Kamu belum memimpin tim. Buat tim baru di menu "Tim Saya".
-          </p>
+        <div v-if="myTeams.length > 0" class="roster-list" style="margin-top: 14px;">
+          <article
+            v-for="(t, idx) in myTeams"
+            :key="t.id"
+            class="roster-row"
+            style="cursor: pointer;"
+            @click="router.push('/teams')"
+          >
+            <div :class="`avatar large av${idx % 4}`">
+              {{ t.name.slice(0, 2).toUpperCase() }}
+            </div>
+            <div class="member-name">
+              <strong>{{ t.name }}</strong>
+              <small>ID #{{ t.id }} • {{ t.member_count }} Anggota</small>
+            </div>
+            <div class="member-role">
+              <span>ROLE</span>
+              <strong>KAPTEN</strong>
+            </div>
+            <StatusBadge tone="purple">Kapten</StatusBadge>
+          </article>
+        </div>
+        <div v-else class="empty-state" style="min-height: 200px; margin-top: 14px;">
+          <div>
+            <AppIcon name="crown" :size="26" />
+          </div>
+          <h3>Belum memimpin tim</h3>
+          <p>Kamu belum menjadi kapten tim manapun. Buat tim baru di menu Tim Saya.</p>
         </div>
       </section>
 
       <aside>
-        <SectionTitle kicker="SECURITY" title="Informasi Keamanan Akun" />
+        <SectionTitle kicker="ACCOUNT INFO" title="Informasi Akun Player" />
         <div class="info-card">
           <div class="info-row">
-            <span>Enkripsi Password</span>
-            <b>Argon2id Safe</b>
+            <span>Username</span>
+            <b>{{ profile?.username || auth.username }}</b>
           </div>
           <div class="info-row">
-            <span>Otorisasi Session</span>
-            <b>JWT Bearer Token</b>
+            <span>ID Player</span>
+            <b>#{{ profile?.id || '-' }}</b>
           </div>
           <div class="info-row">
-            <span>Masa Berlaku Token</span>
-            <b>1 Jam (3600s)</b>
+            <span>Divisi Kompetitif</span>
+            <b>{{ tierTitle }}</b>
           </div>
           <div class="info-row">
             <span>Status Akun</span>
-            <StatusBadge tone="green">Aktif & Aman</StatusBadge>
+            <StatusBadge tone="green">Aktif &amp; Terverifikasi</StatusBadge>
           </div>
         </div>
       </aside>
@@ -152,10 +156,10 @@ const tierTitle = computed(() => {
 })
 
 const stats = computed<{ label: string; value: string; meta: string; icon: IconName }[]>(() => [
-  { label: 'Player ID', value: `#${profile.value?.id || '-'}`, meta: 'Database Primary Key', icon: 'shield' },
+  { label: 'Player ID', value: `#${profile.value?.id || '-'}`, meta: 'Identitas resmi', icon: 'shield' },
   { label: 'Rating MMR', value: `${mmr.value} PTS`, meta: 'Poin Kompetitif', icon: 'bolt' },
   { label: 'Tim Dipimpin', value: `${myTeams.value.length} Tim`, meta: 'Sebagai Kapten', icon: 'crown' },
-  { label: 'Akses Role', value: (auth.value.role || 'user').toUpperCase(), meta: 'Hak akses sistem', icon: 'users' },
+  { label: 'Akses Role', value: (auth.value.role || 'user').toUpperCase(), meta: 'Hak akses akun', icon: 'users' },
 ])
 
 onMounted(async () => {

@@ -9,7 +9,7 @@
         <h2>
           SELAMAT DATANG, <em>{{ username.toUpperCase() }}.</em>
         </h2>
-        <p>Kelola tim dan turnamen secara real-time langsung melalui Rust backend API.</p>
+        <p>Siapkan strategi terbaikmu. Turnamen dan jadwal kompetisi berikutnya menunggumu.</p>
         <div class="banner-actions">
           <button class="btn primary" @click="router.push('/tournaments')">
             Jelajahi Turnamen <AppIcon name="arrow" :size="18" />
@@ -54,7 +54,7 @@
 
     <div class="dashboard-columns">
       <section>
-        <SectionTitle kicker="REAL-TIME" title="Turnamen Terdaftar di API">
+        <SectionTitle kicker="UP NEXT" title="Turnamen Aktif">
           <template #action>
             <button class="text-btn" @click="router.push('/tournaments')">
               Lihat Semua <AppIcon name="arrow" :size="15" />
@@ -76,7 +76,7 @@
             </span>
             <span class="row-copy">
               <strong>{{ t.name }}</strong>
-              <small>Max {{ t.total_slots }} Tim • {{ t.available_slots }} Slot Tersisa</small>
+              <small>Kapasitas {{ t.total_slots }} Tim • {{ t.available_slots }} Slot Tersisa</small>
             </span>
             <StatusBadge :tone="(t.status || 'open').includes('buka') ? 'purple' : 'green'">
               {{ t.status || 'open' }}
@@ -84,18 +84,24 @@
             <AppIcon name="chevron" :size="18" />
           </button>
         </div>
-        <div v-else class="empty-state" style="padding: 20px;">
-          <p>Belum ada turnamen di database Rust. Buat baru di halaman Admin.</p>
+        <div v-else class="empty-state">
+          <div>
+            <AppIcon name="trophy" :size="28" />
+          </div>
+          <h3>Belum ada turnamen aktif</h3>
+          <p>Turnamen yang dibuka oleh penyelenggara akan langsung tampil di sini.</p>
         </div>
       </section>
 
       <section>
         <SectionTitle kicker="TEAMS DIRECTORY" title="Daftar Tim Terdaftar" />
-        <div class="activity-card">
+        <div v-if="teams.length > 0" class="activity-card">
           <div
             v-for="(tm, i) in teams.slice(0, 4)"
             :key="tm.id"
             class="activity"
+            style="cursor: pointer;"
+            @click="router.push('/teams')"
           >
             <span :class="`activity-icon a${i % 3}`">
               <AppIcon name="users" :size="17" />
@@ -106,9 +112,13 @@
               <small>ID #{{ tm.id }}</small>
             </div>
           </div>
-          <p v-if="teams.length === 0" style="padding: 20px; color: var(--muted);">
-            Belum ada tim yang terdaftar.
-          </p>
+        </div>
+        <div v-else class="empty-state">
+          <div>
+            <AppIcon name="users" :size="28" />
+          </div>
+          <h3>Belum ada tim terdaftar</h3>
+          <p>Bentuk tim baru di halaman Tim Saya untuk mulai berkompetisi.</p>
         </div>
       </section>
     </div>
@@ -142,7 +152,7 @@ const tierTitle = computed(() => {
 })
 
 const stats = computed<{ label: string; value: string; meta: string; icon: IconName }[]>(() => [
-  { label: 'Turnamen Aktif', value: String(tournaments.value.length), meta: 'Tersedia di Rust API', icon: 'trophy' },
+  { label: 'Turnamen Aktif', value: String(tournaments.value.length), meta: 'Kompetisi terbuka', icon: 'trophy' },
   { label: 'Tim Terdaftar', value: String(teams.value.length), meta: 'Di seluruh liga', icon: 'users' },
   { label: 'Status Akun', value: auth.value.role === 'admin' ? 'ADMINISTRATOR' : 'VERIFIED PLAYER', meta: auth.value.username ? 'Online' : 'Guest', icon: 'shield' },
   { label: 'MMR Point', value: String(mmr.value), meta: '#Regional Rank', icon: 'bolt' },

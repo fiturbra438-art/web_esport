@@ -69,12 +69,14 @@
         </p>
         <div class="auth-tabs">
           <button
+            type="button"
             :class="{ active: !isRegister }"
             @click="isRegister = false"
           >
             MASUK
           </button>
           <button
+            type="button"
             :class="{ active: isRegister }"
             @click="isRegister = true"
           >
@@ -84,7 +86,7 @@
         <form @submit.prevent="handleSubmit">
           <div
             v-if="errorMsg"
-            style="padding: 10px 14px; background: rgba(255, 118, 87, 0.15); border: 1px solid var(--orange); border-radius: 4px; color: var(--orange); margin-bottom: 16px; fontSize: 12px;"
+            style="padding: 10px 14px; background: rgba(255, 107, 87, 0.15); border: 1px solid var(--lime); border-radius: 12px; color: #ff8a78; margin-bottom: 16px; font-size: 12px;"
           >
             {{ errorMsg }}
           </div>
@@ -106,7 +108,6 @@
             <label class="field-label" for="password">
               PASSWORD (MINIMAL 6 KARAKTER)
             </label>
-            <button v-if="!isRegister" type="button">Lupa password?</button>
           </div>
           <div class="input-icon">
             <AppIcon name="lock" />
@@ -137,12 +138,12 @@
         <div class="divider">
           <span>ATAU LANJUTKAN DENGAN</span>
         </div>
-        <button class="social-btn" @click="handleGuestLogin">
-          <span>G</span> Google
+        <button class="social-btn" type="button" @click="router.push('/')">
+          <span>→</span> Masuk sebagai Tamu (Guest)
         </button>
         <p class="switch-auth">
           {{ isRegister ? 'Sudah punya akun?' : 'Belum punya akun?' }}
-          <button @click="isRegister = !isRegister">
+          <button type="button" @click="isRegister = !isRegister">
             {{ isRegister ? 'Masuk sekarang' : 'Daftar gratis' }}
           </button>
         </p>
@@ -213,11 +214,5 @@ const handleSubmit = async () => {
     emit('login-success', username.value, role)
     router.push('/')
   }
-}
-
-const handleGuestLogin = () => {
-  setStoredAuth('dummy_token', 'GuestPlayer', 'user')
-  emit('login-success', 'GuestPlayer', 'user')
-  router.push('/')
 }
 </script>

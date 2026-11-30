@@ -1,17 +1,33 @@
+databases:
+  - name: web-esport-db
+    databaseName: tournamen_esport
+    user: esport
+    plan: free
+
 services:
   - type: web
     name: web-esport
     runtime: docker
     plan: free
-    healthCheckPath: /api
+    healthCheckPath: /api/health
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: web-esport-db
+          property: connectionString
       - key: DATABASE_MIGRATOR_URL
-        sync: false
+        fromDatabase:
+          name: web-esport-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: DIST_DIR
         value: /app/dist
       - key: RUST_LOG
         value: info
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: BOOTSTRAP_ADMIN_USERNAME
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false

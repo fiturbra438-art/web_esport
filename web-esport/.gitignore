@@ -1,6 +1,8 @@
 node_modules/
 dist/
 *.tsbuildinfo
+*.exe
+*.pdb
 .env
 .env.*
 !.env.example

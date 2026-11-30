@@ -6,7 +6,6 @@ import TournamentView from './views/TournamentView.vue'
 import ScheduleView from './views/ScheduleView.vue'
 import AdminView from './views/AdminView.vue'
 import AuthView from './views/AuthView.vue'
-import ScreenGalleryView from './views/ScreenGalleryView.vue'
 
 const routes: RouteRecordRaw[] = [
   { path: '/', name: 'dashboard', component: DashboardView, meta: { title: 'Dashboard Player' } },
@@ -17,7 +16,16 @@ const routes: RouteRecordRaw[] = [
   { path: '/admin', name: 'admin', component: AdminView, meta: { title: 'Dashboard Admin' } },
   { path: '/login', name: 'login', component: AuthView, meta: { title: 'Masuk' } },
   { path: '/register', name: 'register', component: AuthView, meta: { title: 'Daftar' } },
-  { path: '/screens', name: 'screens', component: ScreenGalleryView, meta: { title: 'Screen Gallery' } },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/screens',
+          name: 'screens',
+          component: () => import('./views/ScreenGalleryView.vue'),
+          meta: { title: 'Screen Gallery' },
+        },
+      ]
+    : []),
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

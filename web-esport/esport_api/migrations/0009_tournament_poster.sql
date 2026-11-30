@@ -98,6 +98,12 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON PROCEDURE pr_create_tournament(INTEGER, TEXT, INTEGER, TEXT) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_get_tournaments(REFCURSOR) TO esport_app;
-GRANT SELECT ON vw_tournaments TO esport_app;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'esport_app') THEN
+        GRANT EXECUTE ON PROCEDURE pr_create_tournament(INTEGER, TEXT, INTEGER, TEXT) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_get_tournaments(REFCURSOR) TO esport_app;
+        GRANT SELECT ON vw_tournaments TO esport_app;
+    END IF;
+END
+$$;

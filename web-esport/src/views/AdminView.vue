@@ -278,15 +278,19 @@ const resWinner = ref('')
 
 const loading = ref(false)
 const auth = ref(getStoredAuth())
+const apiOnline = ref<boolean | null>(null)
+const apiHost = typeof window !== 'undefined' && window.location.host ? window.location.host : 'same-origin'
 
 const stats = computed<{ label: string; value: string; meta: string; icon: IconName }[]>(() => [
   { label: 'Turnamen di Database', value: String(tournaments.value.length), meta: 'Tersimpan di PostgreSQL', icon: 'trophy' },
   { label: 'Tim Terdaftar', value: String(teams.value.length), meta: 'Aktif di server Axum', icon: 'users' },
   { label: 'Akses Admin', value: auth.value.role === 'admin' ? 'AKTIF' : 'NON-ADMIN', meta: auth.value.username || 'Anonymous', icon: 'shield' },
-  { label: 'Status API', value: 'ONLINE', meta: '127.0.0.1:8080', icon: 'bolt' },
+  { label: 'Status API', value: apiOnline.value === false ? 'OFFLINE' : 'ONLINE', meta: apiHost, icon: 'bolt' },
 ])
 
 const loadData = async () => {
+  const healthRes = await api.checkHealth()
+  apiOnline.value = healthRes.ok
   const tourneyRes = await api.getTournaments()
   if (tourneyRes.ok && tourneyRes.data) {
     tournaments.value = tourneyRes.data

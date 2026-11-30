@@ -251,4 +251,10 @@ $$;
 -- [FIX 10] DCL Zero-Trust: Cabut INSERT/UPDATE/DELETE langsung dari esport_app.
 -- Mutasi data wajib melalui Stored Procedure.
 -- ----------------------------------------------------------------------------
-REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM esport_app;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'esport_app') THEN
+        REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public FROM esport_app;
+    END IF;
+END
+$$;

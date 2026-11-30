@@ -120,8 +120,8 @@ export async function apiRequest<T = any>(
 
     if (!res.ok) {
       const errMsg =
-        typeof resData === "object" && resData?.message
-          ? resData.message
+        typeof resData === "object" && (resData?.message || resData?.error)
+          ? resData.message || resData.error
           : `Error HTTP ${res.status}`
       return { ok: false, status: res.status, message: errMsg }
     }
@@ -142,6 +142,8 @@ export async function apiRequest<T = any>(
 }
 
 export const api = {
+  checkHealth: () => apiRequest<{ status: string }>("/api/health"),
+
   // Auth & Profile
   register: (username: string, password: string, mmr_point = 1000) =>
     apiRequest("/api/users", { method: "POST", body: { username, password, mmr_point } }),

@@ -16,6 +16,7 @@ pub use tournaments::{
     create_tournament, delete_tournament, get_tournament_teams, get_tournament_teams_by_name,
     get_tournaments, register_tournament,
 };
+pub(crate) use users::{hash_password, validate_password, validate_username};
 pub use users::{
     delete_account, get_user_profile, get_user_profile_by_username, login, register_user,
     update_username,

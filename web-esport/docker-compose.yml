@@ -31,9 +31,11 @@ services:
       BIND_ADDR: 0.0.0.0:8080
       DIST_DIR: /app/dist
       RUST_LOG: ${RUST_LOG:-info}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
     ports:
       - "${APP_PORT:-8080}:8080"
 
 volumes:
   esport_db_data:
-

@@ -169,10 +169,16 @@ $$;
 -- ----------------------------------------------------------------------------
 -- Berikan EXECUTE pada role aplikasi untuk procedure baru ini.
 -- ----------------------------------------------------------------------------
-GRANT EXECUTE ON PROCEDURE pr_get_user_profile(INTEGER) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_get_teams(REFCURSOR) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_get_team_profile(INTEGER, REFCURSOR, REFCURSOR) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_get_tournaments(REFCURSOR) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_get_tournament_teams(INTEGER, REFCURSOR) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_get_tournament_matches(INTEGER, REFCURSOR) TO esport_app;
-GRANT EXECUTE ON PROCEDURE pr_login(TEXT) TO esport_app;
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'esport_app') THEN
+        GRANT EXECUTE ON PROCEDURE pr_get_user_profile(INTEGER) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_get_teams(REFCURSOR) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_get_team_profile(INTEGER, REFCURSOR, REFCURSOR) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_get_tournaments(REFCURSOR) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_get_tournament_teams(INTEGER, REFCURSOR) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_get_tournament_matches(INTEGER, REFCURSOR) TO esport_app;
+        GRANT EXECUTE ON PROCEDURE pr_login(TEXT) TO esport_app;
+    END IF;
+END
+$$;

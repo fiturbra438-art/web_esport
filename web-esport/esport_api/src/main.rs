@@ -209,6 +209,25 @@ async fn main() {
         .route("/api/teams/leave", post(handlers::leave_team))
         .route("/api/teams/members", delete(handlers::remove_team_member))
         .route("/api/teams/captain", put(handlers::transfer_captain))
+        .route("/api/admin/tournaments", get(handlers::get_admin_tournaments))
+        .route("/api/admin/tournaments/:id", put(handlers::update_tournament))
+        .route(
+            "/api/admin/tournaments/:id/matches",
+            post(handlers::create_match_v2),
+        )
+        .route(
+            "/api/admin/tournaments/:id/matches/generate",
+            post(handlers::generate_bracket),
+        )
+        .route(
+            "/api/admin/matches/:id/h2h-result",
+            put(handlers::set_h2h_match_result),
+        )
+        .route(
+            "/api/admin/matches/:id/br-results",
+            put(handlers::save_br_match_results),
+        )
+        .route("/api/admin/matches/:id", delete(handlers::delete_match))
         .route("/api/tournaments", post(handlers::create_tournament))
         .route(
             "/api/tournaments/:name",
@@ -217,6 +236,10 @@ async fn main() {
         .route(
             "/api/tournaments/register",
             post(handlers::register_tournament),
+        )
+        .route(
+            "/api/tournaments/register-solo",
+            post(handlers::register_solo_tournament),
         )
         .route("/api/matches", post(handlers::create_match))
         .route(
@@ -282,12 +305,20 @@ async fn main() {
             get(handlers::get_tournament_matches_by_name),
         )
         .route(
+            "/api/tournaments/by-name/:tournament_name/leaderboard",
+            get(handlers::get_tournament_leaderboard_by_name),
+        )
+        .route(
             "/api/tournaments/:id/teams",
             get(handlers::get_tournament_teams),
         )
         .route(
             "/api/tournaments/:id/matches",
             get(handlers::get_tournament_matches),
+        )
+        .route(
+            "/api/tournaments/:id/leaderboard",
+            get(handlers::get_tournament_leaderboard),
         )
         .merge(protected_routes)
         .layer(middleware::from_fn(security_headers))

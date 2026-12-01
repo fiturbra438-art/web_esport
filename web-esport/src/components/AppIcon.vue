@@ -27,6 +27,7 @@ export type IconName =
   | 'search'
   | 'arrow'
   | 'plus'
+  | 'edit'
   | 'trash'
   | 'crown'
   | 'check'
@@ -63,6 +64,7 @@ const rawIcons: Record<IconName, string> = {
   search: '<circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6" />',
   plus: '<path d="M12 5v14M5 12h14" />',
+  edit: '<path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />',
   trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6M10 11v5M14 11v5" />',
   crown: '<path d="m3 7 4 4 5-7 5 7 4-4-2 11H5L3 7Z" />',
   check: '<path d="m5 12 4 4L19 6" />',

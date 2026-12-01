@@ -12,21 +12,32 @@
       </div>
       <div class="hero-shade" />
       <div class="tournament-hero-copy">
-        <StatusBadge tone="green">{{ selectedTournament.status || 'open' }}</StatusBadge>
+        <div class="hero-badges-row">
+          <StatusBadge tone="green">{{ selectedTournament.status || 'open' }}</StatusBadge>
+          <span :class="['mode-chip', selectedTournament.match_format]">
+            {{ formatTournamentMode(selectedTournament) }}
+          </span>
+        </div>
         <span class="event-code">AC / EVENT #{{ selectedTournament.id }}</span>
         <h2>{{ selectedTournament.name }}</h2>
-        <p>
+        <p v-if="selectedTournament.match_format === 'battle_royale'">
+          Kompetisi Battle Royale resmi dengan sistem poin placement &amp; eliminasi (kill). Kumpulkan poin tertinggi di setiap lobby untuk memuncaki klasemen!
+        </p>
+        <p v-else-if="selectedTournament.match_format === 'single_player'">
+          Turnamen Single Player 1v1 resmi. Daftar langsung secara solo tanpa perlu membuat tim dan buktikan skill individumu di bracket utama.
+        </p>
+        <p v-else>
           Turnamen kompetitif resmi musim ini. Daftarkan tim terbaikmu sekarang dan rebut gelar juara di bracket utama.
         </p>
         <div class="event-meta">
           <span>
-            <AppIcon name="trophy" /> {{ selectedTournament.total_slots }} Kuota Tim
+            <AppIcon name="trophy" /> {{ selectedTournament.total_slots }} Kuota {{ participantUnit(selectedTournament) }}
           </span>
           <span>
             <AppIcon name="users" /> {{ selectedTournament.available_slots }} Slot Tersedia
           </span>
           <span>
-            <AppIcon name="gamepad" /> 5v5 • Single Elimination
+            <AppIcon name="gamepad" /> {{ formatTournamentMode(selectedTournament) }}
           </span>
         </div>
       </div>
@@ -36,84 +47,127 @@
       <section>
         <SectionTitle kicker="OVERVIEW" title="Tentang &amp; Regulasi Turnamen" />
         <div class="content-card prose markdown-body" style="margin-bottom: 18px;">
-          <p>
-            <strong>{{ selectedTournament.name }}</strong> mempertemukan <code>{{ selectedTournament.total_slots }} TIM</code> terbaik dalam format eliminasi langsung (<em>Single Elimination</em>). Setiap tim wajib memiliki kapten aktif untuk melakukan registrasi ke dalam bracket pertandingan.
-          </p>
-          <blockquote>
+          <template v-if="selectedTournament.match_format === 'battle_royale'">
             <p>
-              <strong>Catatan Kompetisi:</strong> Pastikan seluruh anggota roster telah bergabung di halaman <code>Tim Saya</code> sebelum kapten mengunci pendaftaran turnamen.
+              <strong>{{ selectedTournament.name }}</strong> menggunakan format <em>Battle Royale</em>
+              (<code>{{ formatTournamentMode(selectedTournament) }}</code>) dengan kapasitas maksimal
+              <code>{{ selectedTournament.total_slots }} {{ participantUnit(selectedTournament).toUpperCase() }}</code>.
+              Seluruh peserta bertanding bersama di dalam lobby untuk mengumpulkan poin peringkat (<em>Placement</em>) dan poin eliminasi (<em>Kill</em>).
             </p>
-          </blockquote>
-          <h3>Format Kompetisi</h3>
-          <div class="format-grid">
-            <div>
-              <b>01</b>
-              <strong>REGISTRASI</strong>
-              <span>KUOTA {{ selectedTournament.total_slots }} TIM</span>
-            </div>
-            <div>
-              <b>02</b>
-              <strong>BRACKET</strong>
-              <span>SINGLE ELIMINATION</span>
-            </div>
-            <div>
-              <b>03</b>
-              <strong>GRAND FINAL</strong>
-              <span>PENENTUAN JUARA</span>
-            </div>
-          </div>
-          <h3>Peraturan &amp; Ketentuan Roster</h3>
-          <ul>
-            <li>Setiap skuad terdiri dari maksimal <strong>5 pemain aktif</strong> di dalam satu roster resmi.</li>
-            <li>Hanya <code>Team Captain</code> yang memiliki otorisasi untuk mendaftarkan tim ke turnamen.</li>
-            <li>Tim wajib hadir di lobby pertandingan minimal <code>15 menit</code> sebelum jadwal match dimulai.</li>
-          </ul>
-          <h3>Tahapan Bracket</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Tahap</th>
-                <th>Format Match</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Babak Kualifikasi</strong></td>
-                <td><code>Best of 1 (BO1)</code></td>
-                <td>Eliminasi langsung hingga semifinal</td>
-              </tr>
-              <tr>
-                <td><strong>Semifinal</strong></td>
-                <td><code>Best of 3 (BO3)</code></td>
-                <td>Perebutan tiket menuju babak puncak</td>
-              </tr>
-              <tr>
-                <td><strong>Grand Final</strong></td>
-                <td><code>Best of 5 (BO5)</code></td>
-                <td>Penentuan juara utama turnamen</td>
-              </tr>
-            </tbody>
-          </table>
+            <h3>Sistem Penilaian Poin</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Poin</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Eliminasi (Kill)</strong></td>
+                  <td><code>+1 Poin / Kill</code></td>
+                  <td>Berlaku untuk setiap eliminasi resmi di dalam lobby</td>
+                </tr>
+                <tr>
+                  <td><strong>Rank #1 (WWCD / Booyah)</strong></td>
+                  <td><code>+10 Poin</code></td>
+                  <td>Pemenang utama lobby</td>
+                </tr>
+                <tr>
+                  <td><strong>Rank #2 / #3 / #4</strong></td>
+                  <td><code>+6 / +5 / +4 Poin</code></td>
+                  <td>Peringkat papan atas lobby</td>
+                </tr>
+                <tr>
+                  <td><strong>Rank #5 / #6 / #7–#8</strong></td>
+                  <td><code>+3 / +2 / +1 Poin</code></td>
+                  <td>Poin tambahan bertahan hidup</td>
+                </tr>
+              </tbody>
+            </table>
+          </template>
+
+          <template v-else-if="selectedTournament.match_format === 'single_player'">
+            <p>
+              <strong>{{ selectedTournament.name }}</strong> adalah turnamen <em>Single Player 1v1</em> untuk
+              <code>{{ selectedTournament.total_slots }} PEMAIN SOLO</code>. Pemain cukup login dan langsung mendaftar secara individu tanpa harus tergabung dalam tim.
+            </p>
+            <blockquote>
+              <p>
+                <strong>Mode Solo 1v1:</strong> Sistem bracket otomatis memasangkan pemain secara head-to-head dengan format seri <code>BO1</code>, <code>BO3</code>, atau <code>BO5</code> sesuai kebijakan admin.
+              </p>
+            </blockquote>
+          </template>
+
+          <template v-else>
+            <p>
+              <strong>{{ selectedTournament.name }}</strong> mempertemukan <code>{{ selectedTournament.total_slots }} TIM</code> terbaik dalam format <em>Squad vs Squad</em> (<code>{{ selectedTournament.team_size }}v{{ selectedTournament.team_size }}</code>). Setiap tim wajib memiliki kapten aktif untuk melakukan registrasi ke dalam bracket pertandingan.
+            </p>
+            <blockquote>
+              <p>
+                <strong>Catatan Kompetisi:</strong> Pastikan seluruh anggota roster telah bergabung di halaman <code>Tim Saya</code> sebelum kapten mengunci pendaftaran turnamen.
+              </p>
+            </blockquote>
+          </template>
         </div>
 
-        <SectionTitle kicker="PARTICIPANTS" :title="`Tim Terdaftar (${registeredTeams.length})`" />
+        <!-- KLASEMEN / LEADERBOARD (KHUSUS BATTLE ROYALE ATAU JIKA ADA DATA) -->
+        <template v-if="selectedTournament.match_format === 'battle_royale' && leaderboard.length > 0">
+          <SectionTitle kicker="STANDINGS" title="Klasemen Sementara" />
+          <div class="leaderboard-table-wrap" style="margin: 12px 0 22px;">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>RANK</th>
+                  <th>{{ participantUnit(selectedTournament).toUpperCase() }}</th>
+                  <th>MAIN</th>
+                  <th>WWCD</th>
+                  <th>KILLS</th>
+                  <th>PLACE</th>
+                  <th>TOTAL</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in leaderboard" :key="row.participant_id" :class="{ 'top-rank': row.rank <= 3 }">
+                  <td><span :class="['rank-badge', `r${row.rank}`]">#{{ row.rank }}</span></td>
+                  <td><strong>{{ row.participant_name }}</strong></td>
+                  <td>{{ row.matches_played }}</td>
+                  <td>{{ row.wins }}</td>
+                  <td>{{ row.total_kills }}</td>
+                  <td>{{ row.placement_points }}</td>
+                  <td class="pts-col"><strong>{{ row.total_points }}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </template>
+
+        <SectionTitle
+          kicker="PARTICIPANTS"
+          :title="`${participantUnit(selectedTournament)} Terdaftar (${registeredTeams.length})`"
+        />
         <div v-if="registeredTeams.length > 0" class="roster-list" style="margin-top: 14px;">
           <article
-            v-for="(team, idx) in registeredTeams"
-            :key="team.team_id"
+            v-for="(item, idx) in registeredTeams"
+            :key="item.team_id"
             class="roster-row"
           >
             <div :class="`avatar large av${idx % 4}`">
-              {{ team.team_name.slice(0, 2).toUpperCase() }}
+              {{ item.team_name.slice(0, 2).toUpperCase() }}
             </div>
             <div class="member-name">
-              <strong>{{ team.team_name }}</strong>
-              <small>Kapten: {{ team.captain_username }}</small>
+              <strong>{{ item.team_name }}</strong>
+              <small v-if="selectedTournament.participant_type === 'solo'">
+                Solo Player • MMR {{ item.mmr_point ?? 1000 }}
+              </small>
+              <small v-else>
+                Kapten: {{ item.captain_username || '-' }}
+              </small>
             </div>
             <div class="member-role">
               <span>TERDAFTAR</span>
-              <strong>{{ team.registered_at.slice(0, 10) }}</strong>
+              <strong>{{ item.registered_at.slice(0, 10) }}</strong>
             </div>
             <StatusBadge tone="green">Terverifikasi</StatusBadge>
           </article>
@@ -122,22 +176,22 @@
           <div>
             <AppIcon name="users" :size="28" />
           </div>
-          <h3>Belum ada tim peserta</h3>
-          <p>Jadilah tim pertama yang mendaftar ke turnamen ini melalui kartu pendaftaran di samping.</p>
+          <h3>Belum ada {{ participantUnit(selectedTournament).toLowerCase() }} peserta</h3>
+          <p>Jadilah yang pertama mendaftar ke turnamen ini melalui kartu pendaftaran di samping.</p>
         </div>
       </section>
 
       <aside>
         <div class="register-card">
           <span class="eyebrow">
-            <i /> PENDAFTARAN TIM
+            <i /> {{ selectedTournament.participant_type === 'solo' ? 'PENDAFTARAN SOLO' : 'PENDAFTARAN TIM' }}
           </span>
           <div class="slot-count">
             <strong>{{ filledSlots }}</strong>
             <span>
               / {{ selectedTournament.total_slots }}
               <br />
-              TIM TERDAFTAR
+              {{ participantUnit(selectedTournament).toUpperCase() }} TERDAFTAR
             </span>
           </div>
           <div class="progress thick">
@@ -149,38 +203,63 @@
           </div>
           <hr />
 
-          <template v-if="myTeams.length > 0">
-            <label class="field-label">PILIH TIM ANDA (SEBAGAI KAPTEN)</label>
-            <select
-              v-model="selectedTeamToRegister"
-              class="input"
-              style="margin-bottom: 16px;"
-            >
-              <option value="">-- Pilih Tim --</option>
-              <option v-for="t in myTeams" :key="t.id" :value="t.name">
-                {{ t.name }}
-              </option>
-            </select>
-            <button
-              class="btn primary full"
-              :disabled="!selectedTeamToRegister || loading || selectedTournament.available_slots <= 0"
-              @click="handleRegisterTeam(selectedTournament.name, selectedTeamToRegister)"
-            >
-              {{ loading ? 'Mendaftarkan...' : 'Daftarkan Tim Ini' }} <AppIcon name="arrow" />
-            </button>
+          <!-- PENDAFTARAN SOLO (SINGLE PLAYER / BR SOLO) -->
+          <template v-if="selectedTournament.participant_type === 'solo'">
+            <template v-if="auth.username">
+              <div v-if="isAlreadyRegisteredSolo" class="solo-registered-box">
+                <AppIcon name="check" :size="16" />
+                <span>Akun <strong>{{ auth.username }}</strong> sudah terdaftar di turnamen ini!</span>
+              </div>
+              <button
+                v-else
+                class="btn primary full"
+                :disabled="loading || selectedTournament.available_slots <= 0 || selectedTournament.status !== 'open'"
+                @click="handleRegisterSolo(selectedTournament.name)"
+              >
+                {{ loading ? 'Mendaftarkan...' : `Daftar Solo sebagai ${auth.username}` }}
+                <AppIcon name="arrow" />
+              </button>
+            </template>
+            <p v-else style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+              Silakan login untuk langsung mendaftar sebagai peserta solo.
+            </p>
           </template>
-          <p v-else style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
-            {{ auth.username
-              ? "Anda belum memimpin tim apapun. Buat tim terlebih dahulu di menu 'Tim Saya'."
-              : "Silakan login untuk mendaftarkan tim Anda." }}
-          </p>
+
+          <!-- PENDAFTARAN TIM (SQUAD VS SQUAD / BR SQUAD) -->
+          <template v-else>
+            <template v-if="myTeams.length > 0">
+              <label class="field-label">PILIH TIM ANDA (SEBAGAI KAPTEN)</label>
+              <select
+                v-model="selectedTeamToRegister"
+                class="input"
+                style="margin-bottom: 16px;"
+              >
+                <option value="">-- Pilih Tim --</option>
+                <option v-for="t in myTeams" :key="t.id" :value="t.name">
+                  {{ t.name }}
+                </option>
+              </select>
+              <button
+                class="btn primary full"
+                :disabled="!selectedTeamToRegister || loading || selectedTournament.available_slots <= 0 || selectedTournament.status !== 'open'"
+                @click="handleRegisterTeam(selectedTournament.name, selectedTeamToRegister)"
+              >
+                {{ loading ? 'Mendaftarkan...' : 'Daftarkan Tim Ini' }} <AppIcon name="arrow" />
+              </button>
+            </template>
+            <p v-else style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">
+              {{ auth.username
+                ? "Anda belum memimpin tim apapun. Buat tim terlebih dahulu di menu 'Tim Saya'."
+                : "Silakan login untuk mendaftarkan tim Anda." }}
+            </p>
+          </template>
 
           <button
             class="btn ghost full"
             style="margin-top: 10px;"
             @click="router.push('/schedule')"
           >
-            Lihat Jadwal Pertandingan
+            Lihat Jadwal &amp; Klasemen
           </button>
         </div>
 
@@ -209,7 +288,7 @@
           TEMUKAN TURNAMEN <em>BERIKUTNYA.</em>
         </h2>
         <p>
-          Semua turnamen aktif tersedia di sini. Pilih turnamen untuk melihat detail format kompetisi dan mendaftarkan timmu.
+          Tersedia kompetisi Squad vs Squad, Single Player 1v1, dan Battle Royale. Pilih turnamen untuk melihat aturan, klasemen, dan mendaftar.
         </p>
       </div>
       <div class="browser-total">
@@ -234,6 +313,21 @@
           <AppIcon name="close" :size="16" />
         </button>
       </label>
+
+      <div class="format-filter-bar" role="group" aria-label="Filter format turnamen">
+        <button type="button" :class="{ active: formatFilter === 'all' }" @click="formatFilter = 'all'">
+          Semua
+        </button>
+        <button type="button" :class="{ active: formatFilter === 'squad_vs_squad' }" @click="formatFilter = 'squad_vs_squad'">
+          Squad vs Squad
+        </button>
+        <button type="button" :class="{ active: formatFilter === 'single_player' }" @click="formatFilter = 'single_player'">
+          Single Player
+        </button>
+        <button type="button" :class="{ active: formatFilter === 'battle_royale' }" @click="formatFilter = 'battle_royale'">
+          Battle Royale
+        </button>
+      </div>
     </div>
 
     <div class="browser-result-head">
@@ -271,23 +365,33 @@
           <span class="catalog-date">ID #{{ tournament.id }}</span>
         </div>
         <div class="catalog-body">
-          <span>E-SPORT TOURNAMENT</span>
+          <span :class="['mode-chip', tournament.match_format]">
+            {{ formatTournamentMode(tournament) }}
+          </span>
           <h3>{{ tournament.name }}</h3>
-          <p>Single Elimination • Competitive Bracket</p>
+          <p v-if="tournament.match_format === 'battle_royale'">
+            Multi-Lobby Battle Royale • Sistem Poin Rank &amp; Kill
+          </p>
+          <p v-else-if="tournament.match_format === 'single_player'">
+            1v1 Solo Bracket • Daftar langsung tanpa tim
+          </p>
+          <p v-else>
+            Team Head-to-Head • Bracket Kompetitif {{ tournament.team_size }}v{{ tournament.team_size }}
+          </p>
           <div class="catalog-meta">
             <div>
               <small>STATUS</small>
               <strong>{{ tournament.status?.toUpperCase() || 'OPEN' }}</strong>
             </div>
             <span>
-              {{ tournament.total_slots - tournament.available_slots }}/{{ tournament.total_slots }} TIM
+              {{ tournament.total_slots - tournament.available_slots }}/{{ tournament.total_slots }} {{ participantUnit(tournament).toUpperCase() }}
             </span>
           </div>
           <div class="progress">
             <i :style="{ width: `${slotPercentage(tournament)}%` }" />
           </div>
           <span class="catalog-link">
-            Lihat Peserta &amp; Daftar <AppIcon name="arrow" :size="16" />
+            Lihat Detail &amp; Daftar <AppIcon name="arrow" :size="16" />
           </span>
         </div>
       </button>
@@ -298,7 +402,7 @@
         <AppIcon name="search" :size="30" />
       </div>
       <h3>Turnamen tidak ditemukan</h3>
-      <p>Belum ada turnamen yang sesuai dengan kata kunci pencarianmu.</p>
+      <p>Belum ada turnamen yang sesuai dengan filter atau kata kunci pencarianmu.</p>
     </div>
   </div>
   </transition>
@@ -307,7 +411,17 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { api, getStoredAuth, ApiTournament, ApiTournamentTeam, ApiTeamSummary } from '../api'
+import {
+  api,
+  getStoredAuth,
+  formatTournamentMode,
+  participantUnit,
+  ApiTournament,
+  ApiTournamentTeam,
+  ApiTeamSummary,
+  ApiLeaderboardEntry,
+  MatchFormat,
+} from '../api'
 import AppIcon from '../components/AppIcon.vue'
 import SectionTitle from '../components/SectionTitle.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -320,9 +434,11 @@ const router = useRouter()
 const tournaments = ref<ApiTournament[]>([])
 const selectedTournament = ref<ApiTournament | null>(null)
 const registeredTeams = ref<ApiTournamentTeam[]>([])
+const leaderboard = ref<ApiLeaderboardEntry[]>([])
 const myTeams = ref<ApiTeamSummary[]>([])
 const selectedTeamToRegister = ref('')
 const searchTournament = ref('')
+const formatFilter = ref<'all' | MatchFormat>('all')
 const loading = ref(false)
 const auth = ref(getStoredAuth())
 
@@ -344,10 +460,18 @@ const capacityPercentage = computed(() => {
   return slotPercentage(selectedTournament.value)
 })
 
-const visibleTournaments = computed(() =>
-  tournaments.value.filter((t) =>
-    t.name.toLowerCase().includes(searchTournament.value.toLowerCase())
+const isAlreadyRegisteredSolo = computed(() => {
+  if (!auth.value.username) return false
+  return registeredTeams.value.some(
+    (p) => p.team_name.toLowerCase() === auth.value.username?.toLowerCase()
   )
+})
+
+const visibleTournaments = computed(() =>
+  tournaments.value.filter((t) => {
+    if (formatFilter.value !== 'all' && t.match_format !== formatFilter.value) return false
+    return t.name.toLowerCase().includes(searchTournament.value.toLowerCase())
+  })
 )
 
 const loadTournaments = async () => {
@@ -355,12 +479,23 @@ const loadTournaments = async () => {
   if (res.ok && res.data) tournaments.value = res.data
 }
 
+const refreshSelectedDetail = async (tourney: ApiTournament) => {
+  const [teamsRes, lbRes] = await Promise.all([
+    api.getTournamentTeams(tourney.name),
+    tourney.match_format === 'battle_royale'
+      ? api.getTournamentLeaderboard(tourney.name)
+      : Promise.resolve({ ok: true, status: 200, data: [] as ApiLeaderboardEntry[] }),
+  ])
+  registeredTeams.value = teamsRes.ok && teamsRes.data ? teamsRes.data : []
+  leaderboard.value = lbRes.ok && lbRes.data ? lbRes.data : []
+}
+
 watch(selectedTournament, async (newVal) => {
   if (newVal) {
-    const res = await api.getTournamentTeams(newVal.name)
-    if (res.ok && res.data) registeredTeams.value = res.data
+    await refreshSelectedDetail(newVal)
   } else {
     registeredTeams.value = []
+    leaderboard.value = []
   }
 })
 
@@ -387,15 +522,35 @@ const handleRegisterTeam = async (tournamentName: string, teamName: string) => {
   loading.value = false
   if (res.ok) {
     emit('toast', `Tim ${teamName} berhasil didaftarkan ke ${tournamentName}!`)
-    const r = await api.getTournamentTeams(tournamentName)
-    if (r.ok && r.data) registeredTeams.value = r.data
     await loadTournaments()
-    if (selectedTournament.value) {
-      const updated = tournaments.value.find((t) => t.name === selectedTournament.value?.name)
-      if (updated) selectedTournament.value = updated
+    const updated = tournaments.value.find((t) => t.name === tournamentName)
+    if (updated) {
+      selectedTournament.value = updated
+      await refreshSelectedDetail(updated)
     }
   } else {
     emit('toast', res.message || 'Gagal mendaftarkan tim ke turnamen')
+  }
+}
+
+const handleRegisterSolo = async (tournamentName: string) => {
+  if (!auth.value.username) {
+    emit('toast', 'Silakan login terlebih dahulu untuk mendaftar solo.')
+    return
+  }
+  loading.value = true
+  const res = await api.registerSoloTournament(tournamentName)
+  loading.value = false
+  if (res.ok) {
+    emit('toast', `Berhasil mendaftar solo ke ${tournamentName}!`)
+    await loadTournaments()
+    const updated = tournaments.value.find((t) => t.name === tournamentName)
+    if (updated) {
+      selectedTournament.value = updated
+      await refreshSelectedDetail(updated)
+    }
+  } else {
+    emit('toast', res.message || 'Gagal mendaftar ke turnamen solo')
   }
 }
 </script>

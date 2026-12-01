@@ -16,6 +16,9 @@ export interface UserProfile {
   role?: string
 }
 
+export type MatchFormat = "squad_vs_squad" | "single_player" | "battle_royale"
+export type ParticipantType = "team" | "solo"
+
 export interface ApiTournament {
   id: number
   name: string
@@ -23,6 +26,24 @@ export interface ApiTournament {
   total_slots: number
   available_slots: number
   poster_image?: string | null
+  created_by?: number | null
+  match_format: MatchFormat
+  participant_type: ParticipantType
+  team_size: number
+}
+
+export function formatTournamentMode(t: Pick<ApiTournament, "match_format" | "participant_type" | "team_size">): string {
+  if (t.match_format === "single_player") return "Single Player 1v1"
+  if (t.match_format === "battle_royale") {
+    return t.participant_type === "solo"
+      ? "Battle Royale • Solo"
+      : `Battle Royale • Squad ${t.team_size}`
+  }
+  return `Squad ${t.team_size}v${t.team_size}`
+}
+
+export function participantUnit(t: Pick<ApiTournament, "participant_type">): string {
+  return t.participant_type === "solo" ? "Pemain" : "Tim"
 }
 
 export interface ApiTeamSummary {
@@ -48,19 +69,50 @@ export interface ApiTeamDetail {
 export interface ApiTournamentTeam {
   team_id: number
   team_name: string
-  captain_id: number
-  captain_username: string
+  captain_id: number | null
+  captain_username: string | null
+  participant_type?: ParticipantType
+  mmr_point?: number | null
   registered_at: string
+}
+
+export interface ApiLobbyResult {
+  participant_id: number
+  name: string
+  placement: number | null
+  kills: number
+  placement_points: number
+  kill_points: number
+  total_points: number
 }
 
 export interface ApiMatch {
   id: number
   round_number: number
+  match_format: MatchFormat
+  participant_type: ParticipantType
   schedule_time: string | null
   status: string | null
-  team1_name: string
-  team2_name: string
+  team1_name: string | null
+  team2_name: string | null
+  score_a: number
+  score_b: number
+  best_of: number
+  lobby_name: string | null
   winner_name: string | null
+  lobby_results: ApiLobbyResult[]
+}
+
+export interface ApiLeaderboardEntry {
+  rank: number
+  participant_id: number
+  participant_name: string
+  matches_played: number
+  wins: number
+  total_kills: number
+  placement_points: number
+  kill_points: number
+  total_points: number
 }
 
 export function getStoredAuth(): {
@@ -165,13 +217,52 @@ export const api = {
     }),
 
   // Tournaments
-  getTournaments: () =>
-    apiRequest<ApiTournament[]>("/api/tournaments"),
+  getTournaments: () => apiRequest<ApiTournament[]>("/api/tournaments"),
 
-  createTournament: (name: string, max_teams: number, poster_image?: string | null) =>
+  getAdminTournaments: () =>
+    apiRequest<ApiTournament[]>("/api/admin/tournaments", {
+      requiresAuth: true,
+    }),
+
+  createTournament: (
+    name: string,
+    max_teams: number,
+    poster_image?: string | null,
+    options?: {
+      match_format?: MatchFormat
+      participant_type?: ParticipantType
+      team_size?: number
+    }
+  ) =>
     apiRequest<ApiTournament>("/api/tournaments", {
       method: "POST",
-      body: { name, max_teams, poster_image: poster_image || null },
+      body: {
+        name,
+        max_teams,
+        poster_image: poster_image || null,
+        match_format: options?.match_format || "squad_vs_squad",
+        participant_type: options?.participant_type,
+        team_size: options?.team_size,
+      },
+      requiresAuth: true,
+    }),
+
+  updateTournament: (
+    id: number,
+    payload: {
+      name: string
+      max_teams: number
+      status: string
+      poster_image?: string | null
+      clear_poster?: boolean
+      match_format?: MatchFormat
+      participant_type?: ParticipantType
+      team_size?: number
+    }
+  ) =>
+    apiRequest<ApiTournament>(`/api/admin/tournaments/${id}`, {
+      method: "PUT",
+      body: payload,
       requiresAuth: true,
     }),
 
@@ -188,15 +279,39 @@ export const api = {
       requiresAuth: true,
     }),
 
+  registerSoloTournament: (tournament_name: string) =>
+    apiRequest("/api/tournaments/register-solo", {
+      method: "POST",
+      body: { tournament_name },
+      requiresAuth: true,
+    }),
+
   getTournamentTeams: (tournament_name: string) =>
-    apiRequest<ApiTournamentTeam[]>(`/api/tournaments/by-name/${encodeURIComponent(tournament_name)}/teams`),
+    apiRequest<ApiTournamentTeam[]>(
+      `/api/tournaments/by-name/${encodeURIComponent(tournament_name)}/teams`
+    ),
+
+  getTournamentTeamsById: (tournament_id: number) =>
+    apiRequest<ApiTournamentTeam[]>(`/api/tournaments/${tournament_id}/teams`),
 
   getTournamentMatches: (tournament_name: string) =>
-    apiRequest<ApiMatch[]>(`/api/tournaments/by-name/${encodeURIComponent(tournament_name)}/matches`),
+    apiRequest<ApiMatch[]>(
+      `/api/tournaments/by-name/${encodeURIComponent(tournament_name)}/matches`
+    ),
+
+  getTournamentMatchesById: (tournament_id: number) =>
+    apiRequest<ApiMatch[]>(`/api/tournaments/${tournament_id}/matches`),
+
+  getTournamentLeaderboard: (tournament_name: string) =>
+    apiRequest<ApiLeaderboardEntry[]>(
+      `/api/tournaments/by-name/${encodeURIComponent(tournament_name)}/leaderboard`
+    ),
+
+  getTournamentLeaderboardById: (tournament_id: number) =>
+    apiRequest<ApiLeaderboardEntry[]>(`/api/tournaments/${tournament_id}/leaderboard`),
 
   // Teams
-  getTeams: () =>
-    apiRequest<ApiTeamSummary[]>("/api/teams/list"),
+  getTeams: () => apiRequest<ApiTeamSummary[]>("/api/teams/list"),
 
   getTeamProfile: (team_name: string) =>
     apiRequest<ApiTeamDetail>(`/api/teams/by-name/${encodeURIComponent(team_name)}`),
@@ -243,7 +358,7 @@ export const api = {
       requiresAuth: true,
     }),
 
-  // Matches
+  // Matches (Legacy + Multi-Format v2)
   createMatch: (
     tournament_name: string,
     team1_name: string,
@@ -256,6 +371,36 @@ export const api = {
       requiresAuth: true,
     }),
 
+  createMatchV2: (
+    tournament_id: number,
+    payload: {
+      participant_a_name?: string | null
+      participant_b_name?: string | null
+      round_number: number
+      best_of?: number
+      schedule_time?: string | null
+      lobby_name?: string | null
+    }
+  ) =>
+    apiRequest<{ id: number }>(`/api/admin/tournaments/${tournament_id}/matches`, {
+      method: "POST",
+      body: payload,
+      requiresAuth: true,
+    }),
+
+  generateBracket: (
+    tournament_id: number,
+    payload: { round_number?: number; best_of?: number }
+  ) =>
+    apiRequest<{ created_count: number }>(
+      `/api/admin/tournaments/${tournament_id}/matches/generate`,
+      {
+        method: "POST",
+        body: payload,
+        requiresAuth: true,
+      }
+    ),
+
   updateMatchSchedule: (tournament_name: string, team_name: string, schedule_time: string) =>
     apiRequest("/api/matches/by-name/schedule", {
       method: "PUT",
@@ -263,10 +408,43 @@ export const api = {
       requiresAuth: true,
     }),
 
+  updateMatchScheduleById: (match_id: number, schedule_time: string) =>
+    apiRequest(`/api/matches/${match_id}/schedule`, {
+      method: "PUT",
+      body: { schedule_time },
+      requiresAuth: true,
+    }),
+
   setMatchResult: (tournament_name: string, team_name: string, winner_team_name: string) =>
     apiRequest("/api/matches/by-name/result", {
       method: "PUT",
       body: { tournament_name, team_name, winner_team_name },
+      requiresAuth: true,
+    }),
+
+  setH2hMatchResult: (
+    match_id: number,
+    payload: { winner_name: string; score_a: number; score_b: number }
+  ) =>
+    apiRequest(`/api/admin/matches/${match_id}/h2h-result`, {
+      method: "PUT",
+      body: payload,
+      requiresAuth: true,
+    }),
+
+  saveBrMatchResults: (
+    match_id: number,
+    results: Array<{ participant_id: number; placement: number | null; kills: number }>
+  ) =>
+    apiRequest(`/api/admin/matches/${match_id}/br-results`, {
+      method: "PUT",
+      body: { results },
+      requiresAuth: true,
+    }),
+
+  deleteMatch: (match_id: number) =>
+    apiRequest(`/api/admin/matches/${match_id}`, {
+      method: "DELETE",
       requiresAuth: true,
     }),
 }

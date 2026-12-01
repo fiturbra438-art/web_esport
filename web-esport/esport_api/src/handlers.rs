@@ -5,7 +5,8 @@ mod tournaments;
 mod users;
 
 pub use matches::{
-    create_match, get_tournament_matches, get_tournament_matches_by_name, set_match_result,
+    create_match, create_match_v2, delete_match, generate_bracket, get_tournament_matches,
+    get_tournament_matches_by_name, save_br_match_results, set_h2h_match_result, set_match_result,
     set_match_result_by_names, update_match_schedule, update_match_schedule_by_names,
 };
 pub use teams::{
@@ -13,8 +14,9 @@ pub use teams::{
     leave_team, remove_team_member, transfer_captain,
 };
 pub use tournaments::{
-    create_tournament, delete_tournament, get_tournament_teams, get_tournament_teams_by_name,
-    get_tournaments, register_tournament,
+    create_tournament, delete_tournament, get_admin_tournaments, get_tournament_leaderboard,
+    get_tournament_leaderboard_by_name, get_tournament_teams, get_tournament_teams_by_name,
+    get_tournaments, register_solo_tournament, register_tournament, update_tournament,
 };
 pub(crate) use users::{hash_password, validate_password, validate_username};
 pub use users::{

@@ -4803,3 +4803,800 @@ html, body, #root, .app-shell, .main-shell, main {
   white-space: pre-line;
   color: #ded9e6 !important;
 }
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE POLISH (Preserves Theme & Colors)
+   ========================================================================== */
+
+@media (max-width: 880px) {
+  .sidebar {
+    width: min(280px, 84vw);
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .topbar {
+    height: 58px;
+    padding: 0 16px;
+  }
+
+  .page {
+    padding: 16px 16px 40px;
+  }
+
+  .page-sticky-header {
+    position: static;
+    margin: 0 0 16px;
+    padding: 0;
+    gap: 12px;
+  }
+
+  .page-sticky-header::before,
+  .page-sticky-header::after {
+    display: none;
+  }
+
+  .welcome-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    min-height: auto;
+    padding: 22px 20px;
+  }
+
+  .welcome-banner .rank-card {
+    width: 100%;
+    max-width: none;
+    margin-top: 0;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 3px;
+    align-items: center;
+    text-align: left;
+  }
+
+  .welcome-banner .rank-label {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .welcome-banner .rank-emblem {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    margin: 0;
+    width: 50px;
+    height: 50px;
+  }
+
+  .welcome-banner .rank-title {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+
+  .welcome-banner .rank-meta-row {
+    grid-column: 2;
+    grid-row: 3;
+    max-width: none;
+    margin-bottom: 4px;
+  }
+
+  .welcome-banner .rank-card .progress {
+    grid-column: 2;
+    grid-row: 4;
+    max-width: none;
+    margin: 0 0 3px;
+  }
+
+  .welcome-banner .rank-sub {
+    grid-column: 2;
+    grid-row: 5;
+    margin-top: 0;
+  }
+
+  .tournament-browser-head,
+  .team-hub-head {
+    min-height: auto;
+    padding: 22px 20px;
+    gap: 16px;
+  }
+
+  .browser-total {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+    width: fit-content;
+    padding: 8px 14px;
+  }
+
+  .browser-total strong {
+    font-size: 28px;
+  }
+
+  .browser-total span {
+    margin-top: 0;
+  }
+
+  .format-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .format-filter-bar::-webkit-scrollbar,
+  .tournament-pill-bar::-webkit-scrollbar,
+  .manager-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .format-filter-bar button {
+    flex-shrink: 0;
+    height: 36px;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  .tournament-hero {
+    height: auto;
+    min-height: 220px;
+    border-radius: 16px;
+  }
+
+  .tournament-hero-copy {
+    min-height: 220px;
+    justify-content: flex-end;
+    padding: 20px;
+  }
+
+  .tournament-layout,
+  .team-layout,
+  .dashboard-columns {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .topbar {
+    height: 56px;
+    padding: 0 14px;
+  }
+
+  .topbar > div,
+  .top-actions {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .topbar > div:first-child > div {
+    min-width: 0;
+  }
+
+  .top-kicker {
+    font-size: 9.5px;
+    display: block;
+  }
+
+  .topbar h1 {
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar .btn.primary {
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .page {
+    padding: 14px 14px 36px;
+  }
+
+  .section-title {
+    min-height: 0;
+    margin: 0 0 10px;
+    align-items: flex-end;
+  }
+
+  .section-title h2 {
+    font-size: 18px;
+  }
+
+  /* Compact, proportional hero banners on mobile */
+  .welcome-banner,
+  .team-hub-head,
+  .tournament-browser-head,
+  .schedule-hero,
+  .admin-welcome,
+  .team-hero,
+  .tournament-hero {
+    min-height: auto;
+    border-radius: 16px;
+  }
+
+  .welcome-banner {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  .welcome-copy h2,
+  .tournament-browser-head h2,
+  .team-hub-head h2,
+  .schedule-hero-copy h2,
+  .admin-welcome h2 {
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.08;
+    margin: 6px 0 6px;
+  }
+
+  .welcome-copy p,
+  .tournament-browser-head p,
+  .team-hub-head p,
+  .schedule-hero-copy p,
+  .admin-welcome p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .banner-actions {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .banner-actions .btn,
+  .team-hub-actions .btn {
+    min-height: 40px;
+    font-size: 12.5px;
+  }
+
+  .team-hub-head,
+  .tournament-browser-head {
+    padding: 18px 16px;
+    gap: 14px;
+    justify-content: flex-start;
+  }
+
+  .team-hub-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .browser-total {
+    padding: 7px 12px;
+    border-radius: 11px;
+  }
+
+  .browser-total strong {
+    font-size: 24px;
+  }
+
+  /* Clean 2x2 KPI grid */
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 0;
+  }
+
+  .stat-card {
+    min-height: 82px;
+    padding: 12px;
+    grid-template: auto auto auto / 32px minmax(0, 1fr);
+    column-gap: 9px;
+    row-gap: 1px;
+    border-radius: 13px;
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  .stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .stat-card > span {
+    font-size: 10px;
+    letter-spacing: .03em;
+  }
+
+  .stat-card > strong {
+    font-size: 19px;
+    line-height: 1.15;
+  }
+
+  .stat-card > small {
+    font-size: 10.5px;
+  }
+
+  /* Team Hub 3-up compact summary bar (instead of 3 tall stacked boxes) */
+  .team-hub-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .team-hub-summary > div {
+    min-height: 64px;
+    padding: 10px 8px;
+    align-items: center;
+    text-align: center;
+    border-radius: 12px;
+  }
+
+  .team-hub-summary strong {
+    font-size: 20px;
+    line-height: 1.1;
+  }
+
+  .team-hub-summary span {
+    font-size: 9px;
+    letter-spacing: .04em;
+    line-height: 1.25;
+  }
+
+  /* Dashboard tournament rows: hide redundant ID block so title & status both fit cleanly */
+  .tournament-row {
+    grid-template-columns: 62px minmax(0, 1fr) auto 16px;
+    gap: 10px;
+    min-height: 68px;
+    padding: 9px 11px 9px 9px;
+    border-radius: 13px;
+  }
+
+  .tournament-row .date-block {
+    display: none;
+  }
+
+  .tournament-row img,
+  .tournament-fallback {
+    width: 62px;
+    height: 46px;
+    border-radius: 8px;
+  }
+
+  .tournament-row .row-copy strong {
+    font-size: 13.5px;
+  }
+
+  .tournament-row .row-copy small {
+    font-size: 11px;
+  }
+
+  .tournament-row .status {
+    display: inline-flex;
+    min-width: 0;
+    padding: 2px 7px;
+    min-height: 22px;
+    font-size: 9.5px;
+  }
+
+  /* Activity / team directory rows */
+  .activity {
+    min-height: 58px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .activity > div {
+    padding-right: 44px;
+  }
+
+  .activity strong {
+    font-size: 13px;
+  }
+
+  .activity p {
+    font-size: 11.5px;
+  }
+
+  /* Catalog & Team cards on 1-column mobile: crisp, no forced empty height */
+  .tournament-catalog,
+  .player-team-grid {
+    gap: 12px;
+  }
+
+  .catalog-cover {
+    height: 148px;
+  }
+
+  .catalog-body {
+    padding: 14px 15px 15px;
+  }
+
+  .catalog-body h3 {
+    min-height: 0;
+    font-size: 16px;
+  }
+
+  .catalog-body > p {
+    min-height: 0;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  .player-team-cover {
+    min-height: 78px;
+    padding: 12px 14px;
+  }
+
+  .player-team-body {
+    padding: 13px 15px 15px;
+  }
+
+  .player-team-body h3 {
+    font-size: 17px;
+  }
+
+  /* Tournament Detail Hero & Content */
+  .tournament-hero {
+    min-height: 210px;
+  }
+
+  .tournament-hero-copy {
+    min-height: 210px;
+    padding: 18px 16px;
+  }
+
+  .tournament-hero h2 {
+    font-size: clamp(22px, 6.8vw, 30px);
+    line-height: 1.1;
+  }
+
+  .tournament-hero p {
+    font-size: 12.5px;
+    line-height: 1.48;
+  }
+
+  .event-meta {
+    gap: 8px 14px;
+    margin-top: 12px;
+  }
+
+  .event-meta span {
+    width: auto;
+    font-size: 11.5px;
+  }
+
+  .content-card,
+  .register-card,
+  .info-card {
+    padding: 15px 14px;
+  }
+
+  .prose table,
+  .markdown-body table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .slot-count strong {
+    font-size: 38px;
+  }
+
+  /* Team Detail Hero */
+  .team-hero {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .team-badge {
+    width: 48px;
+    height: 48px;
+  }
+
+  .team-badge svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .team-hero h2 {
+    font-size: 22px;
+  }
+
+  .team-hero p {
+    font-size: 12px;
+  }
+
+  .team-record {
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .team-record b {
+    font-size: 20px;
+  }
+
+  .team-hero .btn {
+    width: 100%;
+    order: 4;
+  }
+
+  /* Roster rows: proper flex layout with clean alignment & zero overflow */
+  .roster-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 10px 12px;
+  }
+
+  .roster-row .member-role {
+    display: none;
+  }
+
+  .roster-row > .status {
+    display: inline-flex;
+    min-width: 0;
+    padding: 2px 8px;
+    font-size: 10px;
+  }
+
+  .roster-row .row-actions {
+    gap: 6px;
+  }
+
+  .roster-row .row-actions .small-action {
+    width: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+
+  .roster-row .row-actions .danger-icon {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  /* Schedule page mobile polish */
+  .schedule-page {
+    gap: 14px;
+  }
+
+  .schedule-hero {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .schedule-summary-grid {
+    gap: 8px;
+  }
+
+  .schedule-stat {
+    min-height: 64px;
+    padding: 10px 11px;
+    gap: 9px;
+    border-radius: 12px;
+  }
+
+  .schedule-stat strong {
+    font-size: 18px;
+  }
+
+  .schedule-stat-mode {
+    font-size: 12.5px !important;
+  }
+
+  .status-filter-group {
+    display: flex;
+    width: 100%;
+  }
+
+  .status-filter-group button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .round-filter-group {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .round-filter-group button {
+    flex-shrink: 0;
+    font-size: 11.5px;
+  }
+
+  .match-card-top {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .match-datetime {
+    font-size: 11px;
+  }
+
+  .match-side {
+    min-height: 48px;
+    padding: 7px 10px;
+    gap: 10px;
+  }
+
+  .team-crest {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+    border-radius: 9px;
+  }
+
+  .team-name-row strong {
+    font-size: 14px;
+  }
+
+  .team-info small {
+    font-size: 11px;
+  }
+
+  /* Compact leaderboard & lobby tables on mobile */
+  .leaderboard-table th,
+  .leaderboard-table td,
+  .br-lobby-table th,
+  .br-lobby-table td {
+    padding: 8px 9px;
+    font-size: 12px;
+  }
+
+  .leaderboard-table th:first-child,
+  .leaderboard-table td:first-child,
+  .br-lobby-table th:first-child,
+  .br-lobby-table td:first-child {
+    width: 52px;
+  }
+
+  .leaderboard-table th:last-child,
+  .leaderboard-table td:last-child,
+  .br-lobby-table th:last-child,
+  .br-lobby-table td:last-child {
+    padding-right: 11px;
+  }
+
+  /* Admin Center mobile polish */
+  .admin-welcome {
+    padding: 18px 16px;
+    gap: 14px;
+    margin-bottom: 0;
+  }
+
+  .admin-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .admin-actions .btn.primary {
+    grid-column: 1 / -1;
+  }
+
+  .table-row.admin-compact-grid {
+    padding: 14px 13px;
+    gap: 10px;
+  }
+
+  .table-row.admin-compact-grid > div:first-child {
+    padding: 0 84px 10px 0;
+  }
+
+  .table-row.admin-compact-grid > span:not(.status) {
+    font-size: 12px;
+  }
+
+  .table-row.admin-compact-grid > span:not(.status)::before {
+    font-size: 9.5px;
+  }
+
+  .table-row.admin-compact-grid > .status {
+    min-width: 0;
+    align-self: center;
+  }
+
+  .admin-timeline-card {
+    padding: 8px 11px 12px;
+  }
+
+  .admin-timeline-card .timeline-row {
+    grid-template-columns: 42px 8px minmax(0, 1fr) 34px;
+    gap: 8px;
+    min-height: 66px;
+  }
+
+  .match-manager-section {
+    padding: 15px 13px;
+    border-radius: 16px;
+  }
+
+  .match-manager-head h3 {
+    font-size: 18px;
+  }
+
+  .manager-head-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .manager-head-actions .btn {
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .manager-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .manager-tabs button {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .admin-match-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .admin-match-actions {
+    flex-wrap: nowrap;
+    justify-content: stretch;
+    gap: 6px;
+  }
+
+  .admin-match-actions .btn.primary {
+    flex: 1;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  .admin-match-actions .btn.ghost {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+
+  /* Modals & Auth form mobile fit */
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal,
+  .modal-wide {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+
+  .modal-head h2 {
+    font-size: 19px;
+  }
+
+  .auth-mobile-logo {
+    top: 20px;
+    left: 20px;
+  }
+
+  .auth-form-wrap {
+    padding: 82px 20px 36px;
+  }
+
+  .auth-form > h2 {
+    font-size: 26px;
+  }
+}

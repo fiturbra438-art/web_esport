@@ -9,7 +9,7 @@
   <router-view v-else-if="route.path === '/screens'" />
 
   <!-- ADMIN SHELL -->
-  <div v-else-if="route.path === '/admin'" class="app-shell admin-shell">
+  <div v-else-if="route.path === '/admin'" :class="['app-shell admin-shell', { 'is-scrolled': isScrolled }]">
     <div class="main-shell">
       <header class="topbar admin-topbar">
         <div class="admin-header-brand">
@@ -58,7 +58,7 @@
   </div>
 
   <!-- REGULAR APP SHELL -->
-  <div v-else class="app-shell">
+  <div v-else :class="['app-shell', { 'is-scrolled': isScrolled }]">
     <!-- SIDEBAR BACKDROP -->
     <button
       v-if="mobileNav"
@@ -234,7 +234,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, getStoredAuth, setStoredAuth, clearStoredAuth } from './api'
 import AppIcon, { IconName } from './components/AppIcon.vue'
@@ -257,6 +257,11 @@ const mobileNav = ref(false)
 const toastMessage = ref('')
 const editUsernameOpen = ref(false)
 const newUsernameVal = ref('')
+const isScrolled = ref(false)
+
+const handleWindowScroll = () => {
+  isScrolled.value = window.scrollY > 10
+}
 
 const isAuthenticated = computed(() => Boolean(currentUser.value))
 const isAuthRoute = computed(() => route.path === '/login' || route.path === '/register')
@@ -278,12 +283,19 @@ const syncAuth = () => {
 
 onMounted(() => {
   syncAuth()
+  handleWindowScroll()
+  window.addEventListener('scroll', handleWindowScroll, { passive: true })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleWindowScroll)
 })
 
 watch(
   () => route.path,
   () => {
     syncAuth()
+    handleWindowScroll()
   }
 )
 

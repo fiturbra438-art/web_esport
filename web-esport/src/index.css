@@ -5600,3 +5600,219 @@ html, body, #root, .app-shell, .main-shell, main {
     font-size: 26px;
   }
 }
+
+/* ==========================================================================
+   MOBILE COMPACT TOP BANNERS + COLLAPSIBLE STICKY TITLE STRIP ON SCROLL
+   ========================================================================== */
+
+@media (max-width: 880px) {
+  /* Dissolve wrapper on mobile so hero banner sticks across the full page while lower boxes scroll */
+  .page-sticky-header {
+    display: contents;
+  }
+
+  .dashboard-page .stats-grid,
+  .profile-page .stats-grid,
+  .admin-page .stats-grid {
+    margin: 12px 0 18px;
+  }
+
+  .team-hub,
+  .tournament-browser,
+  .schedule-page {
+    gap: 12px;
+  }
+
+  /* Make initial mobile top hero boxes noticeably sleeker & less bulky */
+  .welcome-banner,
+  .team-hub-head,
+  .tournament-browser-head,
+  .schedule-hero,
+  .admin-welcome,
+  .team-hero {
+    position: sticky;
+    top: 62px;
+    z-index: 18;
+    min-height: auto;
+    padding: 14px 15px;
+    gap: 10px;
+    border-radius: 15px;
+    transition: padding .2s ease, border-radius .2s ease, box-shadow .22s ease;
+  }
+
+  .schedule-hero {
+    z-index: 19;
+  }
+
+  .tournament-hero {
+    position: sticky;
+    top: 62px;
+    z-index: 18;
+    height: auto;
+    min-height: 162px;
+    border-radius: 15px;
+    transition: min-height .2s ease, border-radius .2s ease, box-shadow .22s ease;
+  }
+
+  .tournament-hero-copy {
+    min-height: 162px;
+    padding: 14px 15px;
+    transition: min-height .2s ease, padding .2s ease;
+  }
+
+  .welcome-copy h2,
+  .tournament-browser-head h2,
+  .team-hub-head h2,
+  .schedule-hero-copy h2,
+  .admin-welcome h2,
+  .tournament-hero h2 {
+    font-size: clamp(19px, 5.6vw, 24px);
+    line-height: 1.12;
+    margin: 4px 0 4px;
+  }
+
+  .team-hero h2 {
+    font-size: clamp(19px, 5.5vw, 23px);
+    margin: 2px 0 3px;
+  }
+
+  .welcome-copy p,
+  .tournament-browser-head p,
+  .team-hub-head p,
+  .schedule-hero-copy p,
+  .admin-welcome p,
+  .tournament-hero p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .welcome-banner .banner-actions {
+    margin-top: 10px;
+    gap: 7px;
+  }
+
+  .welcome-banner .banner-actions .btn,
+  .team-hub-actions .btn,
+  .admin-actions .btn {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+
+  .welcome-banner .rank-card {
+    padding: 10px 12px;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 1px;
+    border-radius: 12px;
+  }
+
+  .welcome-banner .rank-emblem {
+    width: 40px;
+    height: 40px;
+  }
+
+  .welcome-banner .rank-emblem svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .welcome-banner .rank-title {
+    font-size: 14px;
+  }
+
+  .welcome-banner .rank-label,
+  .welcome-banner .rank-sub {
+    font-size: 9.5px;
+  }
+
+  .welcome-banner .rank-meta-row {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .tournament-picker-card {
+    padding: 10px 11px;
+    gap: 8px;
+    border-radius: 13px;
+  }
+
+  .tournament-picker-trigger {
+    padding: 6px 8px;
+    gap: 9px;
+  }
+
+  /* CONDENSED STATE ON SCROLL: slim sticky strip showing just the top box + main title */
+  .app-shell.is-condensed .welcome-banner,
+  .app-shell.is-condensed .team-hub-head,
+  .app-shell.is-condensed .tournament-browser-head,
+  .app-shell.is-condensed .schedule-hero,
+  .app-shell.is-condensed .admin-welcome,
+  .app-shell.is-condensed .team-hero {
+    padding: 10px 14px;
+    gap: 0;
+    border-radius: 13px;
+    box-shadow:
+      0 -14px 0 10px var(--bg),
+      0 14px 28px -4px rgba(10, 9, 14, .92);
+  }
+
+  .app-shell.is-condensed .tournament-hero {
+    min-height: 46px;
+    border-radius: 13px;
+    box-shadow:
+      0 -14px 0 10px var(--bg),
+      0 14px 28px -4px rgba(10, 9, 14, .92);
+  }
+
+  .app-shell.is-condensed .tournament-hero-copy {
+    min-height: 46px;
+    padding: 10px 14px;
+    justify-content: center;
+  }
+
+  /* Hide secondary content inside hero when condensed so only the main title remains */
+  .app-shell.is-condensed .welcome-banner .eyebrow,
+  .app-shell.is-condensed .welcome-banner .welcome-copy > p,
+  .app-shell.is-condensed .welcome-banner .banner-actions,
+  .app-shell.is-condensed .welcome-banner .rank-card,
+  .app-shell.is-condensed .team-hub-head .eyebrow,
+  .app-shell.is-condensed .team-hub-head p,
+  .app-shell.is-condensed .team-hub-head .team-hub-actions,
+  .app-shell.is-condensed .team-hero .team-badge,
+  .app-shell.is-condensed .team-hero .eyebrow,
+  .app-shell.is-condensed .team-hero p,
+  .app-shell.is-condensed .team-hero .team-record,
+  .app-shell.is-condensed .team-hero .btn,
+  .app-shell.is-condensed .tournament-browser-head .eyebrow,
+  .app-shell.is-condensed .tournament-browser-head p,
+  .app-shell.is-condensed .tournament-browser-head .browser-total,
+  .app-shell.is-condensed .tournament-hero .hero-badges-row,
+  .app-shell.is-condensed .tournament-hero .event-code,
+  .app-shell.is-condensed .tournament-hero p,
+  .app-shell.is-condensed .tournament-hero .event-meta,
+  .app-shell.is-condensed .schedule-hero .eyebrow,
+  .app-shell.is-condensed .schedule-hero .schedule-hero-copy > p,
+  .app-shell.is-condensed .schedule-hero .tournament-picker-wrap,
+  .app-shell.is-condensed .admin-welcome .eyebrow,
+  .app-shell.is-condensed .admin-welcome p,
+  .app-shell.is-condensed .admin-welcome .admin-actions {
+    display: none;
+  }
+
+  .app-shell.is-condensed .welcome-copy h2,
+  .app-shell.is-condensed .team-hub-head h2,
+  .app-shell.is-condensed .team-hero h2,
+  .app-shell.is-condensed .tournament-browser-head h2,
+  .app-shell.is-condensed .tournament-hero h2,
+  .app-shell.is-condensed .schedule-hero-copy h2,
+  .app-shell.is-condensed .admin-welcome h2 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}

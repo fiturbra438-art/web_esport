@@ -9,7 +9,7 @@
   <router-view v-else-if="route.path === '/screens'" />
 
   <!-- ADMIN SHELL -->
-  <div v-else-if="route.path === '/admin'" :class="['app-shell admin-shell', { 'is-scrolled': isScrolled }]">
+  <div v-else-if="route.path === '/admin'" :class="['app-shell admin-shell', { 'is-scrolled': isScrolled, 'is-condensed': isCondensed }]">
     <div class="main-shell">
       <header class="topbar admin-topbar">
         <div class="admin-header-brand">
@@ -58,7 +58,7 @@
   </div>
 
   <!-- REGULAR APP SHELL -->
-  <div v-else :class="['app-shell', { 'is-scrolled': isScrolled }]">
+  <div v-else :class="['app-shell', { 'is-scrolled': isScrolled, 'is-condensed': isCondensed }]">
     <!-- SIDEBAR BACKDROP -->
     <button
       v-if="mobileNav"
@@ -258,9 +258,21 @@ const toastMessage = ref('')
 const editUsernameOpen = ref(false)
 const newUsernameVal = ref('')
 const isScrolled = ref(false)
+const isCondensed = ref(false)
 
 const handleWindowScroll = () => {
-  isScrolled.value = window.scrollY > 10
+  const y = window.scrollY
+  isScrolled.value = y > 10
+  if (window.innerWidth <= 880) {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+    if (!isCondensed.value && y > 68 && maxScroll > 220) {
+      isCondensed.value = true
+    } else if (isCondensed.value && y < 12) {
+      isCondensed.value = false
+    }
+  } else {
+    isCondensed.value = false
+  }
 }
 
 const isAuthenticated = computed(() => Boolean(currentUser.value))
@@ -285,16 +297,19 @@ onMounted(() => {
   syncAuth()
   handleWindowScroll()
   window.addEventListener('scroll', handleWindowScroll, { passive: true })
+  window.addEventListener('resize', handleWindowScroll, { passive: true })
 })
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleWindowScroll)
+  window.removeEventListener('resize', handleWindowScroll)
 })
 
 watch(
   () => route.path,
   () => {
     syncAuth()
+    isCondensed.value = false
     handleWindowScroll()
   }
 )

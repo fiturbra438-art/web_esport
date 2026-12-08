@@ -21,7 +21,10 @@
         </div>
         <span class="event-code">AC / EVENT #{{ selectedTournament.id }}</span>
         <h2>{{ selectedTournament.name }}</h2>
-        <p v-if="selectedTournament.match_format === 'battle_royale'">
+        <p v-if="selectedTournament.description" class="hero-custom-desc">
+          {{ selectedTournament.description }}
+        </p>
+        <p v-else-if="selectedTournament.match_format === 'battle_royale'">
           Kompetisi Battle Royale resmi dengan sistem poin placement &amp; eliminasi (kill). Kumpulkan poin tertinggi di setiap lobby untuk memuncaki klasemen!
         </p>
         <p v-else-if="selectedTournament.match_format === 'single_player'">
@@ -49,6 +52,11 @@
       <section>
         <SectionTitle kicker="OVERVIEW" title="Tentang &amp; Regulasi Turnamen" />
         <div class="content-card prose markdown-body" style="margin-bottom: 18px;">
+          <div v-if="selectedTournament.description" class="tourney-description-box">
+            <h3>Keterangan Penyelenggara</h3>
+            <p class="tourney-description-text">{{ selectedTournament.description }}</p>
+            <hr />
+          </div>
           <template v-if="selectedTournament.match_format === 'battle_royale'">
             <p>
               <strong>{{ selectedTournament.name }}</strong> menggunakan format <em>Battle Royale</em>
@@ -377,7 +385,10 @@
             {{ formatTournamentMode(tournament) }}
           </span>
           <h3>{{ tournament.name }}</h3>
-          <p v-if="tournament.match_format === 'battle_royale'">
+          <p v-if="tournament.description">
+            {{ tournament.description }}
+          </p>
+          <p v-else-if="tournament.match_format === 'battle_royale'">
             Multi-Lobby Battle Royale • Sistem Poin Rank &amp; Kill
           </p>
           <p v-else-if="tournament.match_format === 'single_player'">

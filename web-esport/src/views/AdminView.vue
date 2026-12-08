@@ -717,6 +717,19 @@
           </div>
         </div>
 
+        <label class="field-label" for="new-tournament-description">KETERANGAN / DESKRIPSI (OPSIONAL)</label>
+        <textarea
+          id="new-tournament-description"
+          v-model="newTourneyDescription"
+          class="input textarea-input"
+          rows="3"
+          maxlength="2000"
+          placeholder="Contoh: Total hadiah Rp 25 juta, jadwal check-in 19.00 WIB, aturan map, kontak panitia..."
+        />
+        <small class="poster-help" style="display: block; text-align: right; margin-top: 4px;">
+          {{ newTourneyDescription.length }} / 2000 karakter
+        </small>
+
         <label class="field-label" for="tournament-poster">POSTER TURNAMEN (OPSIONAL)</label>
         <div class="poster-picker">
           <input
@@ -868,6 +881,19 @@
           <option value="completed">Selesai (Completed)</option>
           <option value="closed">Diarsipkan (Closed)</option>
         </select>
+
+        <label class="field-label" for="edit-tournament-description">KETERANGAN / DESKRIPSI (OPSIONAL)</label>
+        <textarea
+          id="edit-tournament-description"
+          v-model="editTourneyDescription"
+          class="input textarea-input"
+          rows="3"
+          maxlength="2000"
+          placeholder="Tuliskan deskripsi, hadiah, jadwal, atau regulasi khusus turnamen ini..."
+        />
+        <small class="poster-help" style="display: block; text-align: right; margin-top: 4px;">
+          {{ editTourneyDescription.length }} / 2000 karakter
+        </small>
 
         <label class="field-label" for="edit-tournament-poster">POSTER TURNAMEN (OPSIONAL)</label>
         <div class="poster-picker">
@@ -1265,6 +1291,7 @@ const newTourneySlots = ref(16)
 const newTourneyFormat = ref<MatchFormat>('squad_vs_squad')
 const newTourneyParticipantType = ref<ParticipantType>('team')
 const newTourneyTeamSize = ref(5)
+const newTourneyDescription = ref('')
 const newTourneyPoster = ref<string | null>(null)
 const posterError = ref('')
 const posterProcessing = ref(false)
@@ -1279,6 +1306,7 @@ const editTourneyStatus = ref('open')
 const editTourneyFormat = ref<MatchFormat>('squad_vs_squad')
 const editTourneyParticipantType = ref<ParticipantType>('team')
 const editTourneyTeamSize = ref(5)
+const editTourneyDescription = ref('')
 const editTourneyPosterPreview = ref<string | null>(null)
 const editTourneyPosterNew = ref<string | null>(null)
 const editClearPoster = ref(false)
@@ -1481,6 +1509,7 @@ const handleDuplicateTournament = async (t: ApiTournament) => {
     match_format: t.match_format,
     participant_type: t.participant_type,
     team_size: t.team_size,
+    description: t.description || null,
   })
   loading.value = false
   if (res.ok) {
@@ -1558,6 +1587,7 @@ const openCreateTournamentModal = () => {
   openMenuId.value = null
   newTourneyName.value = ''
   newTourneySlots.value = 16
+  newTourneyDescription.value = ''
   selectNewFormat('squad_vs_squad')
   clearPoster()
   modal.value = 'tournament'
@@ -1645,6 +1675,7 @@ const openEditTournamentModal = (t: ApiTournament) => {
   editTourneyFormat.value = t.match_format || 'squad_vs_squad'
   editTourneyParticipantType.value = t.participant_type || 'team'
   editTourneyTeamSize.value = t.team_size || 5
+  editTourneyDescription.value = t.description || ''
   editTourneyPosterPreview.value = t.poster_image || null
   editTourneyPosterNew.value = null
   editClearPoster.value = false
@@ -1715,6 +1746,7 @@ const handleCreateTournament = async () => {
       match_format: newTourneyFormat.value,
       participant_type: newTourneyParticipantType.value,
       team_size: newTourneyTeamSize.value,
+      description: newTourneyDescription.value.trim() || null,
     }
   )
   loading.value = false
@@ -1723,6 +1755,7 @@ const handleCreateTournament = async () => {
     if (res.data?.id) managedTournamentId.value = res.data.id
     modal.value = null
     newTourneyName.value = ''
+    newTourneyDescription.value = ''
     clearPoster()
     await loadData()
   } else {
@@ -1750,6 +1783,7 @@ const handleUpdateTournament = async () => {
     match_format: editTourneyFormat.value,
     participant_type: editTourneyParticipantType.value,
     team_size: editTourneyTeamSize.value,
+    description: editTourneyDescription.value.trim(),
   })
   loading.value = false
   if (res.ok) {

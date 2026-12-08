@@ -30,6 +30,7 @@ export interface ApiTournament {
   match_format: MatchFormat
   participant_type: ParticipantType
   team_size: number
+  description?: string | null
 }
 
 export function formatTournamentMode(t: Pick<ApiTournament, "match_format" | "participant_type" | "team_size">): string {
@@ -232,6 +233,7 @@ export const api = {
       match_format?: MatchFormat
       participant_type?: ParticipantType
       team_size?: number
+      description?: string | null
     }
   ) =>
     apiRequest<ApiTournament>("/api/tournaments", {
@@ -243,6 +245,7 @@ export const api = {
         match_format: options?.match_format || "squad_vs_squad",
         participant_type: options?.participant_type,
         team_size: options?.team_size,
+        description: options?.description ?? null,
       },
       requiresAuth: true,
     }),
@@ -258,6 +261,7 @@ export const api = {
       match_format?: MatchFormat
       participant_type?: ParticipantType
       team_size?: number
+      description?: string | null
     }
   ) =>
     apiRequest<ApiTournament>(`/api/admin/tournaments/${id}`, {

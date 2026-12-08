@@ -33,6 +33,11 @@ fn valid_participant_type(ptype: &str) -> bool {
 }
 
 const MAX_POSTER_LENGTH: usize = 1_500_000;
+const MAX_DESCRIPTION_LENGTH: usize = 2000;
+
+fn valid_description(description: Option<&str>) -> bool {
+    description.is_none_or(|value| value.chars().count() <= MAX_DESCRIPTION_LENGTH)
+}
 
 fn decode_base64(value: &str) -> Option<Vec<u8>> {
     if value.is_empty()
@@ -104,6 +109,7 @@ pub struct CreateTournamentDto {
     pub match_format: Option<String>,
     pub participant_type: Option<String>,
     pub team_size: Option<i32>,
+    pub description: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -117,6 +123,7 @@ pub struct UpdateTournamentDto {
     pub match_format: Option<String>,
     pub participant_type: Option<String>,
     pub team_size: Option<i32>,
+    pub description: Option<String>,
 }
 
 #[derive(Serialize, sqlx::FromRow)]
@@ -131,6 +138,7 @@ pub struct TournamentResponse {
     pub match_format: String,
     pub participant_type: String,
     pub team_size: i32,
+    pub description: Option<String>,
 }
 
 fn valid_status(status: &str) -> bool {
@@ -211,8 +219,19 @@ pub async fn create_tournament(
             "Poster harus berupa gambar dan berukuran maksimal sekitar 1,5 MB",
         );
     }
+    let description = payload
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if !valid_description(description) {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "Keterangan turnamen maksimal 2000 karakter",
+        );
+    }
     let tournament = match sqlx::query_as::<_, TournamentResponse>(
-        "CALL pr_create_tournament($1, $2, $3, $4, $5, $6, $7, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
+        "CALL pr_create_tournament($1, $2, $3, $4, $5, $6, $7, $8, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
     )
     .bind(actor_id)
     .bind(payload.name.trim())
@@ -221,6 +240,7 @@ pub async fn create_tournament(
     .bind(&match_format)
     .bind(&participant_type)
     .bind(team_size)
+    .bind(description)
     .fetch_one(&pool)
     .await
     {
@@ -307,6 +327,7 @@ pub async fn get_tournaments(State(pool): State<PgPool>) -> impl IntoResponse {
             match_format: row.get("match_format"),
             participant_type: row.get("participant_type"),
             team_size: row.get("team_size"),
+            description: row.get("description"),
         })
         .collect();
 
@@ -397,6 +418,7 @@ pub async fn get_admin_tournaments(
             match_format: row.get("match_format"),
             participant_type: row.get("participant_type"),
             team_size: row.get("team_size"),
+            description: row.get("description"),
         })
         .collect();
 
@@ -477,8 +499,21 @@ pub async fn update_tournament(
         );
     }
 
+    let has_description = payload.description.is_some();
+    let description = payload
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|value| !value.is_empty());
+    if !valid_description(description) {
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "Keterangan turnamen maksimal 2000 karakter",
+        );
+    }
+
     let tournament = match sqlx::query_as::<_, TournamentResponse>(
-        "CALL pr_update_tournament($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
+        "CALL pr_update_tournament($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)",
     )
     .bind(actor_id)
     .bind(tournament_id)
@@ -490,6 +525,8 @@ pub async fn update_tournament(
     .bind(payload.match_format.as_deref())
     .bind(payload.participant_type.as_deref())
     .bind(payload.team_size)
+    .bind(description)
+    .bind(has_description)
     .fetch_one(&pool)
     .await
     {

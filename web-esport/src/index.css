@@ -4773,3 +4773,33 @@ html, body, #root, .app-shell, .main-shell, main {
     padding: 11px 15px;
   }
 }
+
+/* Tournament description textarea & display */
+.textarea-input {
+  height: auto !important;
+  min-height: 88px !important;
+  padding: 10px 13px !important;
+  line-height: 1.5;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.hero-custom-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tourney-description-box {
+  margin-bottom: 14px;
+}
+
+.tourney-description-box h3 {
+  margin-top: 0 !important;
+}
+
+.tourney-description-text {
+  white-space: pre-line;
+  color: #ded9e6 !important;
+}

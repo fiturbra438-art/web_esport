@@ -4167,6 +4167,27 @@ html, body, #root, .app-shell, .main-shell, main {
   min-width: 0;
 }
 
+/* Keep tournament registration sidebar static & flush with left content card */
+.tournament-sidebar {
+  position: static;
+}
+
+.tournament-sidebar .register-card,
+.tournament-sidebar .organizer {
+  position: static;
+  animation: none;
+  transform: none;
+}
+
+.tournament-sidebar .progress i,
+.tournament-sidebar .progress i::after {
+  animation: none;
+}
+
+.tournament-sidebar .progress i::after {
+  display: none;
+}
+
 .section-title {
   min-height: 44px;
   display: flex;

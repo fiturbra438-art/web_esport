@@ -181,10 +181,14 @@
         </div>
       </section>
 
-      <aside>
+      <aside class="tournament-sidebar">
+        <SectionTitle
+          kicker="REGISTRATION"
+          :title="selectedTournament.participant_type === 'solo' ? 'Pendaftaran Solo' : 'Pendaftaran Tim'"
+        />
         <div class="register-card">
           <span class="eyebrow">
-            <i /> {{ selectedTournament.participant_type === 'solo' ? 'PENDAFTARAN SOLO' : 'PENDAFTARAN TIM' }}
+            <i /> STATUS KUOTA &amp; SLOT
           </span>
           <div class="slot-count">
             <strong>{{ filledSlots }}</strong>

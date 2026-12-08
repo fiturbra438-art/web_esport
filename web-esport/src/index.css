@@ -2582,11 +2582,9 @@ select.input option {
 @keyframes page-fade-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
@@ -4611,5 +4609,74 @@ html, body, #root, .app-shell, .main-shell, main {
   }
   .roster-row > .status {
     min-width: 0;
+  }
+}
+
+/* ==========================================================================
+   STICKY PAGE HEADER BANNERS (STAY FIXED WHILE CONTENT BELOW SCROLLS)
+   ========================================================================== */
+
+.topbar {
+  z-index: 28;
+}
+
+@media (min-width: 881px) and (min-height: 540px) {
+  .page {
+    padding-top: 16px;
+  }
+
+  .welcome-banner,
+  .team-hub-head,
+  .team-hero,
+  .tournament-browser-head,
+  .tournament-hero,
+  .schedule-hero,
+  .admin-welcome {
+    position: sticky;
+    top: 74px;
+    z-index: 18;
+    box-shadow:
+      0 -20px 0 6px var(--bg),
+      0 18px 34px -10px rgba(10, 9, 14, .78),
+      inset 0 1px 0 rgba(255, 255, 255, .18);
+  }
+
+  .schedule-hero {
+    z-index: 19;
+  }
+
+  .welcome-banner {
+    min-height: 176px;
+    padding: 20px 28px;
+  }
+
+  .team-hub-head,
+  .tournament-browser-head {
+    min-height: 146px;
+    padding: 20px 28px;
+  }
+
+  .team-hero {
+    min-height: 104px;
+    padding: 18px 24px;
+  }
+
+  .tournament-hero,
+  .tournament-hero-copy {
+    min-height: 212px;
+  }
+
+  .tournament-hero-copy {
+    padding: 20px 30px;
+  }
+
+  .schedule-hero {
+    min-height: 158px;
+    padding: 20px 28px;
+  }
+
+  .admin-welcome {
+    min-height: 104px;
+    padding: 18px 26px;
   }
 }

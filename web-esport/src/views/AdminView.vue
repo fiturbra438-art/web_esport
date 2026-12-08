@@ -15,7 +15,8 @@
   </div>
 
   <div v-else class="page admin-page" @click="openMenuId = null">
-    <section class="admin-welcome" id="admin-overview">
+    <div class="page-sticky-header">
+      <section class="admin-welcome" id="admin-overview">
       <div>
         <span class="eyebrow">
           <i /> CONTROL CENTER (ROLE: {{ (auth.role || 'USER').toUpperCase() }})
@@ -61,6 +62,7 @@
         <small>{{ item.meta }}</small>
       </article>
     </section>
+    </div>
 
     <!-- 2-COLUMN ADMIN GRID: DAFTAR TURNAMEN (KIRI) + JADWAL HARI INI (KANAN) -->
     <section class="admin-grid" style="margin-top: 22px;">

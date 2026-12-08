@@ -1,6 +1,7 @@
 <template>
   <div class="page dashboard-page">
-    <section class="welcome-banner">
+    <div class="page-sticky-header">
+      <section class="welcome-banner">
       <div class="banner-grid" />
       <div class="welcome-copy">
         <span class="eyebrow">
@@ -51,6 +52,7 @@
         <small>{{ item.meta }}</small>
       </article>
     </section>
+    </div>
 
     <div class="dashboard-columns">
       <section>

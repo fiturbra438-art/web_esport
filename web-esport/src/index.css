@@ -4613,11 +4613,33 @@ html, body, #root, .app-shell, .main-shell, main {
 }
 
 /* ==========================================================================
-   STICKY PAGE HEADER BANNERS (STAY FIXED WHILE CONTENT BELOW SCROLLS)
+   STICKY PAGE HEADER BLOCK (HERO BANNER + INFO/SUMMARY STRIP BELOW IT)
    ========================================================================== */
 
 .topbar {
   z-index: 28;
+}
+
+.page-sticky-header {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-bottom: 18px;
+}
+
+.page-sticky-header .stats-grid,
+.page-sticky-header .admin-welcome {
+  margin: 0;
+}
+
+.page-sticky-header .tournament-pill-bar {
+  margin-top: 0;
+}
+
+.team-hub > .page-sticky-header,
+.tournament-browser > .page-sticky-header,
+.schedule-page > .page-sticky-header {
+  margin-bottom: 0;
 }
 
 @media (min-width: 881px) and (min-height: 540px) {
@@ -4625,58 +4647,79 @@ html, body, #root, .app-shell, .main-shell, main {
     padding-top: 16px;
   }
 
-  .welcome-banner,
-  .team-hub-head,
-  .team-hero,
-  .tournament-browser-head,
-  .tournament-hero,
-  .schedule-hero,
-  .admin-welcome {
+  .page-sticky-header {
     position: sticky;
-    top: 74px;
+    top: 58px;
     z-index: 18;
-    box-shadow:
-      0 -20px 0 6px var(--bg),
-      0 18px 34px -10px rgba(10, 9, 14, .78),
-      inset 0 1px 0 rgba(255, 255, 255, .18);
+    margin: 0 -10px 16px;
+    padding: 12px 10px 14px;
+    background: var(--bg);
+    border-bottom: 1px solid rgba(255, 255, 255, .065);
+    box-shadow: 0 14px 28px -12px rgba(8, 7, 12, .85);
   }
 
-  .schedule-hero {
+  .page-sticky-header:first-child {
+    margin-top: -16px;
+    padding-top: 16px;
+  }
+
+  .team-hub > .page-sticky-header,
+  .tournament-browser > .page-sticky-header,
+  .schedule-page > .page-sticky-header {
+    margin-bottom: 2px;
+  }
+
+  .schedule-sticky-header {
     z-index: 19;
   }
 
-  .welcome-banner {
-    min-height: 176px;
-    padding: 20px 28px;
-  }
-
-  .team-hub-head,
-  .tournament-browser-head {
-    min-height: 146px;
-    padding: 20px 28px;
-  }
-
-  .team-hero {
-    min-height: 104px;
-    padding: 18px 24px;
-  }
-
-  .tournament-hero,
-  .tournament-hero-copy {
-    min-height: 212px;
-  }
-
-  .tournament-hero-copy {
-    padding: 20px 30px;
-  }
-
-  .schedule-hero {
+  .page-sticky-header .welcome-banner {
     min-height: 158px;
-    padding: 20px 28px;
+    padding: 18px 26px;
   }
 
-  .admin-welcome {
-    min-height: 104px;
+  .page-sticky-header .rank-card {
+    padding: 11px 14px;
+  }
+
+  .page-sticky-header .team-hub-head,
+  .page-sticky-header .tournament-browser-head {
+    min-height: 132px;
     padding: 18px 26px;
+  }
+
+  .page-sticky-header .team-hero {
+    min-height: 98px;
+    padding: 16px 22px;
+  }
+
+  .page-sticky-header .tournament-hero,
+  .page-sticky-header .tournament-hero-copy {
+    min-height: 196px;
+  }
+
+  .page-sticky-header .tournament-hero-copy {
+    padding: 18px 28px;
+  }
+
+  .page-sticky-header .schedule-hero {
+    min-height: 142px;
+    padding: 16px 24px;
+  }
+
+  .page-sticky-header .admin-welcome {
+    min-height: 94px;
+    padding: 16px 24px;
+  }
+
+  .page-sticky-header .stat-card {
+    min-height: 76px;
+    padding: 11px 15px;
+  }
+
+  .page-sticky-header .team-hub-summary > div,
+  .page-sticky-header .schedule-stat {
+    min-height: 66px;
+    padding: 11px 15px;
   }
 }

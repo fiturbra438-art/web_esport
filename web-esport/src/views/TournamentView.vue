@@ -5,7 +5,8 @@
     <button class="back-to-catalog" @click="selectedTournament = null">
       <AppIcon name="arrow" :size="17" /> Kembali ke Semua Turnamen
     </button>
-    <section class="tournament-hero">
+    <div class="page-sticky-header">
+      <section class="tournament-hero">
       <img v-if="selectedTournament.poster_image" :src="selectedTournament.poster_image" alt="" />
       <div v-else class="poster-fallback hero-fallback">
         <span>{{ initialOf(selectedTournament.name) }}</span>
@@ -42,6 +43,7 @@
         </div>
       </div>
     </section>
+    </div>
 
     <div class="tournament-layout">
       <section>
@@ -283,7 +285,8 @@
 
   <!-- BROWSER VIEW -->
   <div v-else key="tourney-browser" class="page tournament-browser">
-    <section class="tournament-browser-head">
+    <div class="page-sticky-header">
+      <section class="tournament-browser-head">
       <div>
         <span class="eyebrow">
           <i /> COMPETE &amp; GROW
@@ -332,6 +335,7 @@
           Battle Royale
         </button>
       </div>
+    </div>
     </div>
 
     <div class="browser-result-head">

@@ -5,7 +5,8 @@
     <button class="back-to-catalog" @click="selectedTeamName = null">
       <AppIcon name="arrow" :size="17" /> Kembali ke Semua Tim
     </button>
-    <section class="team-hero">
+    <div class="page-sticky-header">
+      <section class="team-hero">
       <div class="team-badge">
         <AppIcon name="bolt" :size="42" />
       </div>
@@ -40,6 +41,7 @@
         <AppIcon name="plus" :size="17" /> Gabung Tim Ini
       </button>
     </section>
+    </div>
 
     <div class="team-layout">
       <section>
@@ -152,7 +154,8 @@
 
   <!-- LIST VIEW -->
   <div v-else key="team-list" class="page team-hub">
-    <section class="team-hub-head">
+    <div class="page-sticky-header">
+      <section class="team-hub-head">
       <div>
         <span class="eyebrow">
           <i /> YOUR SQUADS
@@ -187,6 +190,7 @@
         <strong>{{ allTeams.length }}</strong>
         <span>TOTAL TIM TERDAFTAR</span>
       </div>
+    </div>
     </div>
 
     <section>

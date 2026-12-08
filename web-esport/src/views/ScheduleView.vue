@@ -1,7 +1,8 @@
 <template>
   <div class="page schedule-page" @click="dropdownOpen = false">
-    <!-- SCHEDULE HERO BANNER -->
-    <section class="schedule-hero">
+    <div class="page-sticky-header schedule-sticky-header">
+      <!-- SCHEDULE HERO BANNER -->
+      <section class="schedule-hero">
       <div class="schedule-hero-bg" aria-hidden="true" />
 
       <div class="schedule-hero-copy">
@@ -179,6 +180,7 @@
         </div>
       </article>
     </section>
+    </div>
 
     <!-- BATTLE ROYALE TOURNAMENT LEADERBOARD -->
     <section v-if="isBattleRoyale && leaderboard.length > 0" class="br-leaderboard-section">

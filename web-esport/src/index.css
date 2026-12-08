@@ -4649,24 +4649,39 @@ html, body, #root, .app-shell, .main-shell, main {
 
   .page-sticky-header {
     position: sticky;
-    top: 58px;
+    top: 72px;
     z-index: 18;
-    margin: 0 -10px 16px;
-    padding: 12px 10px 14px;
-    background: var(--bg);
-    border-bottom: 1px solid rgba(255, 255, 255, .065);
-    box-shadow: 0 14px 28px -12px rgba(8, 7, 12, .85);
+    margin: 0 0 18px;
+    padding: 0;
+    background: transparent;
+    border-bottom: 0;
+    box-shadow: none;
+    pointer-events: none;
   }
 
-  .page-sticky-header:first-child {
-    margin-top: -16px;
-    padding-top: 16px;
+  .page-sticky-header > * {
+    pointer-events: auto;
+  }
+
+  .page-sticky-header .stat-card,
+  .page-sticky-header .team-hub-summary > div,
+  .page-sticky-header .schedule-stat {
+    background: #222028;
+  }
+
+  .page-sticky-header .tournament-search,
+  .page-sticky-header .format-filter-bar button {
+    background: #1d1b22;
+  }
+
+  .page-sticky-header .format-filter-bar button.active {
+    background: #332227;
   }
 
   .team-hub > .page-sticky-header,
   .tournament-browser > .page-sticky-header,
   .schedule-page > .page-sticky-header {
-    margin-bottom: 2px;
+    margin-bottom: 0;
   }
 
   .schedule-sticky-header {

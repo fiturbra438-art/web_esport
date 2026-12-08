@@ -15,7 +15,7 @@
   </div>
 
   <div v-else class="page profile-page">
-    <section class="welcome-banner" style="min-height: 220px; margin-bottom: 28px;">
+    <section class="welcome-banner">
       <div class="banner-grid" />
       <div class="welcome-copy">
         <span class="eyebrow">
@@ -69,10 +69,10 @@
       </article>
     </section>
 
-    <div class="dashboard-columns" style="margin-top: 32px;">
+    <div class="dashboard-columns">
       <section>
         <SectionTitle kicker="CAPTAINCY" title="Tim yang Kamu Pimpin" />
-        <div v-if="myTeams.length > 0" class="roster-list" style="margin-top: 14px;">
+        <div v-if="myTeams.length > 0" class="roster-list">
           <article
             v-for="(t, idx) in myTeams"
             :key="t.id"
@@ -94,7 +94,7 @@
             <StatusBadge tone="purple">Kapten</StatusBadge>
           </article>
         </div>
-        <div v-else class="empty-state" style="min-height: 200px; margin-top: 14px;">
+        <div v-else class="empty-state" style="min-height: 200px;">
           <div>
             <AppIcon name="crown" :size="26" />
           </div>

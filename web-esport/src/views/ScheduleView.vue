@@ -173,7 +173,9 @@
         </div>
         <div>
           <span>FORMAT</span>
-          <strong style="font-size: 14px;">{{ currentTournamentObj ? formatTournamentMode(currentTournamentObj) : '-' }}</strong>
+          <strong class="schedule-stat-mode" :title="currentTournamentObj ? formatTournamentMode(currentTournamentObj) : '-'">
+            {{ currentTournamentObj ? formatTournamentMode(currentTournamentObj) : '-' }}
+          </strong>
         </div>
       </article>
     </section>

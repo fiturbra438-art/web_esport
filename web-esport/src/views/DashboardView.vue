@@ -61,7 +61,7 @@
             </button>
           </template>
         </SectionTitle>
-        <div v-if="tournaments.length > 0">
+        <div v-if="tournaments.length > 0" class="tournament-stack">
           <button
             v-for="t in tournaments.slice(0, 3)"
             :key="t.id"
@@ -76,9 +76,9 @@
             </span>
             <span class="row-copy">
               <strong>{{ t.name }}</strong>
-              <small>Kapasitas {{ t.total_slots }} Tim • {{ t.available_slots }} Slot Tersisa</small>
+              <small>Kapasitas {{ t.total_slots }} {{ participantUnit(t) }} • {{ t.available_slots }} Slot Tersisa</small>
             </span>
-            <StatusBadge :tone="(t.status || 'open').includes('buka') ? 'purple' : 'green'">
+            <StatusBadge :tone="statusTone(t.status)">
               {{ t.status || 'open' }}
             </StatusBadge>
             <AppIcon name="chevron" :size="18" />
@@ -128,7 +128,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { api, getStoredAuth, ApiTournament, ApiTeamSummary, UserProfile } from '../api'
+import { api, getStoredAuth, participantUnit, ApiTournament, ApiTeamSummary, UserProfile } from '../api'
 import AppIcon, { IconName } from '../components/AppIcon.vue'
 import SectionTitle from '../components/SectionTitle.vue'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -141,6 +141,14 @@ const auth = ref(getStoredAuth())
 
 const initialOf = (name: string) => (name.trim().slice(0, 1) || '?').toUpperCase()
 
+const statusTone = (status?: string | null) => {
+  const s = (status || 'open').toLowerCase()
+  if (s === 'completed') return 'blue'
+  if (s === 'ongoing') return 'orange'
+  if (s === 'closed' || s === 'cancelled') return 'gray'
+  return 'green'
+}
+
 const username = computed(() => profile.value?.username || auth.value.username || 'Player')
 const mmr = computed(() => profile.value?.mmr_point ?? 1000)
 const tierTitle = computed(() => {
@@ -152,9 +160,9 @@ const tierTitle = computed(() => {
 })
 
 const stats = computed<{ label: string; value: string; meta: string; icon: IconName }[]>(() => [
-  { label: 'Turnamen Aktif', value: String(tournaments.value.length), meta: 'Kompetisi terbuka', icon: 'trophy' },
+  { label: 'Turnamen Aktif', value: String(tournaments.value.length), meta: 'Kompetisi tersedia', icon: 'trophy' },
   { label: 'Tim Terdaftar', value: String(teams.value.length), meta: 'Di seluruh liga', icon: 'users' },
-  { label: 'Status Akun', value: auth.value.role === 'admin' ? 'ADMINISTRATOR' : 'VERIFIED PLAYER', meta: auth.value.username ? 'Online' : 'Guest', icon: 'shield' },
+  { label: 'Status Akun', value: auth.value.role === 'admin' ? 'ADMIN' : auth.value.username ? 'PLAYER' : 'GUEST', meta: auth.value.username ? 'Terverifikasi • Online' : 'Mode Tamu', icon: 'shield' },
   { label: 'MMR Point', value: String(mmr.value), meta: '#Regional Rank', icon: 'bolt' },
 ])
 

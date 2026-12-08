@@ -265,9 +265,9 @@ const handleWindowScroll = () => {
   isScrolled.value = y > 10
   if (window.innerWidth <= 880) {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-    if (!isCondensed.value && y > 68 && maxScroll > 220) {
+    if (!isCondensed.value && y > 56 && maxScroll > 200) {
       isCondensed.value = true
-    } else if (isCondensed.value && y < 12) {
+    } else if (isCondensed.value && y < 14) {
       isCondensed.value = false
     }
   } else {

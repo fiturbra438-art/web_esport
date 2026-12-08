@@ -5602,62 +5602,140 @@ html, body, #root, .app-shell, .main-shell, main {
 }
 
 /* ==========================================================================
-   MOBILE COMPACT TOP BANNERS + COLLAPSIBLE STICKY TITLE STRIP ON SCROLL
+   MOBILE COMPACT TOP BANNERS + SILKY COLLAPSIBLE STICKY HEADER + INFO STRIP
    ========================================================================== */
 
 @media (max-width: 880px) {
-  /* Dissolve wrapper on mobile so hero banner sticks across the full page while lower boxes scroll */
+  /* Keep hero banner + info strip below it sticky together as one cohesive block */
   .page-sticky-header {
-    display: contents;
+    position: sticky;
+    top: 62px;
+    z-index: 18;
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    background: transparent;
+    border-bottom: 0;
+    box-shadow: none;
+    pointer-events: none;
+    transition: gap .32s cubic-bezier(.22, 1, .36, 1);
   }
 
-  .dashboard-page .stats-grid,
-  .profile-page .stats-grid,
-  .admin-page .stats-grid {
-    margin: 12px 0 18px;
+  .schedule-sticky-header {
+    z-index: 19;
+  }
+
+  .page-sticky-header > * {
+    pointer-events: auto;
+  }
+
+  /* Soft feathered fade-out + blur mask on mobile scroll (zero hard edges) */
+  .page-sticky-header::before,
+  .page-sticky-header::after {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: -14px -16px -68px -16px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .32s ease;
+  }
+
+  .page-sticky-header::before {
+    background: linear-gradient(
+      180deg,
+      rgba(21, 20, 25, .99) 0%,
+      rgba(21, 20, 25, .96) 66%,
+      rgba(21, 20, 25, .78) 78%,
+      rgba(21, 20, 25, .42) 88%,
+      rgba(21, 20, 25, .12) 95%,
+      rgba(21, 20, 25, 0) 100%
+    );
+  }
+
+  .page-sticky-header::after {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
+  }
+
+  .app-shell.is-scrolled .page-sticky-header::before,
+  .app-shell.is-scrolled .page-sticky-header::after {
+    opacity: 1;
+  }
+
+  /* Solid card surfaces inside sticky header so scrolled text never bleeds through */
+  .page-sticky-header .stat-card,
+  .page-sticky-header .team-hub-summary > div,
+  .page-sticky-header .schedule-stat {
+    background: #222028;
+  }
+
+  .page-sticky-header .tournament-search,
+  .page-sticky-header .format-filter-bar button {
+    background: #1d1b22;
+  }
+
+  .page-sticky-header .format-filter-bar button.active {
+    background: #332227;
+  }
+
+  .page-sticky-header .stats-grid,
+  .page-sticky-header .admin-welcome {
+    margin: 0;
   }
 
   .team-hub,
   .tournament-browser,
   .schedule-page {
-    gap: 12px;
+    gap: 14px;
   }
 
-  /* Make initial mobile top hero boxes noticeably sleeker & less bulky */
+  .team-hub > .page-sticky-header,
+  .tournament-browser > .page-sticky-header,
+  .schedule-page > .page-sticky-header {
+    margin-bottom: 0;
+  }
+
+  /* Compact initial mobile hero boxes with smooth transition properties */
   .welcome-banner,
   .team-hub-head,
   .tournament-browser-head,
   .schedule-hero,
   .admin-welcome,
   .team-hero {
-    position: sticky;
-    top: 62px;
-    z-index: 18;
+    position: relative;
+    top: auto;
     min-height: auto;
     padding: 14px 15px;
     gap: 10px;
     border-radius: 15px;
-    transition: padding .2s ease, border-radius .2s ease, box-shadow .22s ease;
-  }
-
-  .schedule-hero {
-    z-index: 19;
+    transition:
+      padding .34s cubic-bezier(.22, 1, .36, 1),
+      gap .34s cubic-bezier(.22, 1, .36, 1),
+      border-radius .3s ease;
   }
 
   .tournament-hero {
-    position: sticky;
-    top: 62px;
-    z-index: 18;
+    position: relative;
+    top: auto;
     height: auto;
-    min-height: 162px;
+    min-height: 156px;
     border-radius: 15px;
-    transition: min-height .2s ease, border-radius .2s ease, box-shadow .22s ease;
+    transition:
+      min-height .34s cubic-bezier(.22, 1, .36, 1),
+      border-radius .3s ease;
   }
 
   .tournament-hero-copy {
-    min-height: 162px;
+    min-height: 156px;
     padding: 14px 15px;
-    transition: min-height .2s ease, padding .2s ease;
+    transition:
+      min-height .34s cubic-bezier(.22, 1, .36, 1),
+      padding .34s cubic-bezier(.22, 1, .36, 1);
   }
 
   .welcome-copy h2,
@@ -5665,15 +5743,14 @@ html, body, #root, .app-shell, .main-shell, main {
   .team-hub-head h2,
   .schedule-hero-copy h2,
   .admin-welcome h2,
-  .tournament-hero h2 {
-    font-size: clamp(19px, 5.6vw, 24px);
-    line-height: 1.12;
-    margin: 4px 0 4px;
-  }
-
+  .tournament-hero h2,
   .team-hero h2 {
-    font-size: clamp(19px, 5.5vw, 23px);
-    margin: 2px 0 3px;
+    font-size: clamp(19px, 5.4vw, 23px);
+    line-height: 1.14;
+    margin: 4px 0 4px;
+    transition:
+      font-size .32s cubic-bezier(.22, 1, .36, 1),
+      margin .32s cubic-bezier(.22, 1, .36, 1);
   }
 
   .welcome-copy p,
@@ -5742,36 +5819,117 @@ html, body, #root, .app-shell, .main-shell, main {
     gap: 9px;
   }
 
-  /* CONDENSED STATE ON SCROLL: slim sticky strip showing just the top box + main title */
+  /* Smooth animatable properties on collapsible secondary hero elements (NO display:none!) */
+  .welcome-banner .eyebrow,
+  .welcome-banner .welcome-copy > p,
+  .welcome-banner .banner-actions,
+  .welcome-banner .rank-card,
+  .team-hub-head .eyebrow,
+  .team-hub-head p,
+  .team-hub-head .team-hub-actions,
+  .team-hero .team-badge,
+  .team-hero .eyebrow,
+  .team-hero p,
+  .team-hero .team-record,
+  .team-hero .btn,
+  .tournament-browser-head .eyebrow,
+  .tournament-browser-head p,
+  .tournament-browser-head .browser-total,
+  .tournament-hero .hero-badges-row,
+  .tournament-hero .event-code,
+  .tournament-hero p,
+  .tournament-hero .event-meta,
+  .schedule-hero .eyebrow,
+  .schedule-hero .schedule-hero-copy > p,
+  .schedule-hero .tournament-picker-wrap,
+  .admin-welcome .eyebrow,
+  .admin-welcome p,
+  .admin-welcome .admin-actions {
+    max-height: 220px;
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      max-height .36s cubic-bezier(.22, 1, .36, 1),
+      opacity .24s ease,
+      margin .34s cubic-bezier(.22, 1, .36, 1),
+      padding .34s cubic-bezier(.22, 1, .36, 1),
+      transform .34s cubic-bezier(.22, 1, .36, 1),
+      border-width .24s ease;
+  }
+
+  /* Keep overflow hidden on collapsible children EXCEPT tournament-picker-wrap so dropdown isn't clipped when open */
+  .welcome-banner .eyebrow,
+  .welcome-banner .welcome-copy > p,
+  .welcome-banner .banner-actions,
+  .welcome-banner .rank-card,
+  .team-hub-head .eyebrow,
+  .team-hub-head p,
+  .team-hub-head .team-hub-actions,
+  .team-hero .team-badge,
+  .team-hero .eyebrow,
+  .team-hero p,
+  .team-hero .team-record,
+  .team-hero .btn,
+  .tournament-browser-head .eyebrow,
+  .tournament-browser-head p,
+  .tournament-browser-head .browser-total,
+  .tournament-hero .hero-badges-row,
+  .tournament-hero .event-code,
+  .tournament-hero p,
+  .tournament-hero .event-meta,
+  .schedule-hero .eyebrow,
+  .schedule-hero .schedule-hero-copy > p,
+  .admin-welcome .eyebrow,
+  .admin-welcome p,
+  .admin-welcome .admin-actions {
+    overflow: hidden;
+  }
+
+  /* Smooth compacting for sticky info cards underneath */
+  .page-sticky-header .stat-card,
+  .page-sticky-header .team-hub-summary > div,
+  .page-sticky-header .schedule-stat {
+    transition:
+      min-height .32s cubic-bezier(.22, 1, .36, 1),
+      padding .32s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .page-sticky-header .stat-card > small {
+    max-height: 24px;
+    opacity: 1;
+    overflow: hidden;
+    transition:
+      max-height .3s cubic-bezier(.22, 1, .36, 1),
+      opacity .2s ease;
+  }
+
+  /* CONDENSED STATE ON SCROLL: silky smooth collapse into slim hero title + compact sticky info strip */
+  .app-shell.is-condensed .page-sticky-header {
+    gap: 8px;
+  }
+
   .app-shell.is-condensed .welcome-banner,
   .app-shell.is-condensed .team-hub-head,
   .app-shell.is-condensed .tournament-browser-head,
   .app-shell.is-condensed .schedule-hero,
   .app-shell.is-condensed .admin-welcome,
   .app-shell.is-condensed .team-hero {
-    padding: 10px 14px;
+    padding: 9px 14px;
     gap: 0;
     border-radius: 13px;
-    box-shadow:
-      0 -14px 0 10px var(--bg),
-      0 14px 28px -4px rgba(10, 9, 14, .92);
   }
 
   .app-shell.is-condensed .tournament-hero {
-    min-height: 46px;
+    min-height: 44px;
     border-radius: 13px;
-    box-shadow:
-      0 -14px 0 10px var(--bg),
-      0 14px 28px -4px rgba(10, 9, 14, .92);
   }
 
   .app-shell.is-condensed .tournament-hero-copy {
-    min-height: 46px;
-    padding: 10px 14px;
+    min-height: 44px;
+    padding: 9px 14px;
     justify-content: center;
   }
 
-  /* Hide secondary content inside hero when condensed so only the main title remains */
   .app-shell.is-condensed .welcome-banner .eyebrow,
   .app-shell.is-condensed .welcome-banner .welcome-copy > p,
   .app-shell.is-condensed .welcome-banner .banner-actions,
@@ -5797,7 +5955,17 @@ html, body, #root, .app-shell, .main-shell, main {
   .app-shell.is-condensed .admin-welcome .eyebrow,
   .app-shell.is-condensed .admin-welcome p,
   .app-shell.is-condensed .admin-welcome .admin-actions {
-    display: none;
+    max-height: 0;
+    min-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0;
+    overflow: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
   }
 
   .app-shell.is-condensed .welcome-copy h2,
@@ -5808,11 +5976,37 @@ html, body, #root, .app-shell, .main-shell, main {
   .app-shell.is-condensed .schedule-hero-copy h2,
   .app-shell.is-condensed .admin-welcome h2 {
     margin: 0;
-    font-size: 15px;
+    font-size: 14.5px;
     line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
+  }
+
+  /* Keep lower info cards sticky & sleekly tightened when condensed */
+  .app-shell.is-condensed .page-sticky-header .stat-card {
+    min-height: 50px;
+    padding: 7px 10px;
+  }
+
+  .app-shell.is-condensed .page-sticky-header .stat-card > strong {
+    font-size: 16px;
+  }
+
+  .app-shell.is-condensed .page-sticky-header .stat-card > small {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  .app-shell.is-condensed .page-sticky-header .team-hub-summary > div,
+  .app-shell.is-condensed .page-sticky-header .schedule-stat {
+    min-height: 48px;
+    padding: 7px 9px;
+  }
+
+  .app-shell.is-condensed .page-sticky-header .team-hub-summary strong,
+  .app-shell.is-condensed .page-sticky-header .schedule-stat strong {
+    font-size: 16px;
   }
 }

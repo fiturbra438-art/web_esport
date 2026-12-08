@@ -116,7 +116,8 @@
       </div>
     </section>
 
-    <!-- QUICK TOURNAMENT SWITCHER PILLS (IF MULTIPLE) -->
+    <!-- QUICK TOURNAMENT SWITCHER PILLS + SUMMARY (STICKY GROUP ON MOBILE) -->
+    <div class="schedule-sticky-info">
     <div
       v-if="tournaments.length > 1"
       class="tournament-pill-bar"
@@ -180,6 +181,7 @@
         </div>
       </article>
     </section>
+    </div>
     </div>
 
     <!-- BATTLE ROYALE TOURNAMENT LEADERBOARD -->

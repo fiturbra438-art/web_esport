@@ -9,7 +9,7 @@
   <router-view v-else-if="route.path === '/screens'" />
 
   <!-- ADMIN SHELL -->
-  <div v-else-if="route.path === '/admin'" :class="['app-shell admin-shell', { 'is-scrolled': isScrolled, 'is-condensed': isCondensed }]">
+  <div v-else-if="route.path === '/admin'" :class="['app-shell admin-shell', { 'is-scrolled': isScrolled }]">
     <div class="main-shell">
       <header class="topbar admin-topbar">
         <div class="admin-header-brand">
@@ -39,6 +39,18 @@
           </button>
         </div>
       </header>
+      <div
+        :class="['mobile-hero-dock', mobileDock.tone, { visible: mobileDock.visible }]"
+        role="button"
+        tabindex="0"
+        aria-label="Kembali ke atas"
+        @click="scrollToTop"
+        @keydown.enter="scrollToTop"
+      >
+        <div class="mobile-hero-dock-inner">
+          <strong>{{ mobileDock.title }}</strong>
+        </div>
+      </div>
       <main>
         <router-view v-slot="{ Component }">
           <transition name="page-view" mode="out-in">
@@ -58,7 +70,7 @@
   </div>
 
   <!-- REGULAR APP SHELL -->
-  <div v-else :class="['app-shell', { 'is-scrolled': isScrolled, 'is-condensed': isCondensed }]">
+  <div v-else :class="['app-shell', { 'is-scrolled': isScrolled }]">
     <!-- SIDEBAR BACKDROP -->
     <button
       v-if="mobileNav"
@@ -185,6 +197,18 @@
           </button>
         </div>
       </header>
+      <div
+        :class="['mobile-hero-dock', mobileDock.tone, { visible: mobileDock.visible }]"
+        role="button"
+        tabindex="0"
+        aria-label="Kembali ke atas"
+        @click="scrollToTop"
+        @keydown.enter="scrollToTop"
+      >
+        <div class="mobile-hero-dock-inner">
+          <strong>{{ mobileDock.title }}</strong>
+        </div>
+      </div>
       <main>
         <router-view v-slot="{ Component }">
           <transition name="page-view" mode="out-in">
@@ -234,7 +258,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, getStoredAuth, setStoredAuth, clearStoredAuth } from './api'
 import AppIcon, { IconName } from './components/AppIcon.vue'
@@ -258,21 +282,55 @@ const toastMessage = ref('')
 const editUsernameOpen = ref(false)
 const newUsernameVal = ref('')
 const isScrolled = ref(false)
-const isCondensed = ref(false)
+const mobileDock = reactive({
+  visible: false,
+  title: '',
+  tone: 'tone-welcome',
+})
 
-const handleWindowScroll = () => {
+let scrollRaf = 0
+
+const detectHeroTone = (el: Element): string => {
+  if (el.classList.contains('team-hub-head')) return 'tone-team'
+  if (el.classList.contains('schedule-hero')) return 'tone-schedule'
+  if (el.classList.contains('admin-welcome')) return 'tone-admin'
+  if (el.classList.contains('team-hero') || el.classList.contains('tournament-hero')) return 'tone-dark'
+  return 'tone-welcome'
+}
+
+const syncScrollState = () => {
+  scrollRaf = 0
   const y = window.scrollY
   isScrolled.value = y > 10
-  if (window.innerWidth <= 880) {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-    if (!isCondensed.value && y > 56 && maxScroll > 200) {
-      isCondensed.value = true
-    } else if (isCondensed.value && y < 14) {
-      isCondensed.value = false
-    }
-  } else {
-    isCondensed.value = false
+
+  if (window.innerWidth > 880) {
+    mobileDock.visible = false
+    return
   }
+
+  const hero = document.querySelector(
+    '.page-sticky-header > section, .welcome-banner, .team-hub-head, .team-hero, .tournament-browser-head, .tournament-hero, .schedule-hero, .admin-welcome'
+  )
+  if (!hero) {
+    mobileDock.visible = false
+    return
+  }
+
+  const rect = hero.getBoundingClientRect()
+  const titleText = hero.querySelector('h2')?.textContent?.replace(/\s+/g, ' ').trim() || pageTitle.value
+  mobileDock.title = titleText
+  mobileDock.tone = detectHeroTone(hero)
+  mobileDock.visible = y > 24 && rect.bottom <= 104
+}
+
+const handleWindowScroll = () => {
+  if (!scrollRaf) {
+    scrollRaf = window.requestAnimationFrame(syncScrollState)
+  }
+}
+
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const isAuthenticated = computed(() => Boolean(currentUser.value))
@@ -295,7 +353,7 @@ const syncAuth = () => {
 
 onMounted(() => {
   syncAuth()
-  handleWindowScroll()
+  syncScrollState()
   window.addEventListener('scroll', handleWindowScroll, { passive: true })
   window.addEventListener('resize', handleWindowScroll, { passive: true })
 })
@@ -303,14 +361,16 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleWindowScroll)
   window.removeEventListener('resize', handleWindowScroll)
+  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
 })
 
 watch(
   () => route.path,
-  () => {
+  async () => {
     syncAuth()
-    isCondensed.value = false
-    handleWindowScroll()
+    mobileDock.visible = false
+    await nextTick()
+    syncScrollState()
   }
 )
 

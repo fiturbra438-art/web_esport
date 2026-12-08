@@ -510,6 +510,7 @@ const refreshSelectedDetail = async (tourney: ApiTournament) => {
 }
 
 watch(selectedTournament, async (newVal) => {
+  window.scrollTo({ top: 0, behavior: 'auto' })
   if (newVal) {
     await refreshSelectedDetail(newVal)
   } else {

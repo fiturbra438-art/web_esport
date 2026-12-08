@@ -4659,25 +4659,38 @@ html, body, #root, .app-shell, .main-shell, main {
     pointer-events: none;
   }
 
-  .page-sticky-header::before {
+  .page-sticky-header::before,
+  .page-sticky-header::after {
     content: "";
     position: absolute;
-    inset: -16px -14px -44px -14px;
+    inset: -18px -28px -96px -28px;
     z-index: -1;
     pointer-events: none;
     opacity: 0;
-    background: linear-gradient(
-      180deg,
-      rgba(21, 20, 25, .96) 0%,
-      rgba(21, 20, 25, .94) 72%,
-      rgba(21, 20, 25, .74) 84%,
-      rgba(21, 20, 25, .32) 93%,
-      rgba(21, 20, 25, 0) 100%
-    );
-    transition: opacity .28s ease;
+    transition: opacity .3s ease;
   }
 
-  .app-shell.is-scrolled .page-sticky-header::before {
+  .page-sticky-header::before {
+    background: linear-gradient(
+      180deg,
+      rgba(21, 20, 25, .99) 0%,
+      rgba(21, 20, 25, .97) 62%,
+      rgba(21, 20, 25, .82) 74%,
+      rgba(21, 20, 25, .48) 85%,
+      rgba(21, 20, 25, .16) 94%,
+      rgba(21, 20, 25, 0) 100%
+    );
+  }
+
+  .page-sticky-header::after {
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+  }
+
+  .app-shell.is-scrolled .page-sticky-header::before,
+  .app-shell.is-scrolled .page-sticky-header::after {
     opacity: 1;
   }
 
